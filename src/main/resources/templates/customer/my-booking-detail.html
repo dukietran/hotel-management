@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Đơn #' + ${booking.id})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a th:href="@{/my/bookings}">Đơn đặt phòng của tôi</a></li>
+            <li class="breadcrumb-item active" th:text="'Đơn #' + ${booking.id}">Đơn #1</li>
+        </ol>
+    </nav>
+    <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0">Đơn đặt phòng <span th:text="'#' + ${booking.id}">#1</span>
+            <span class="badge fs-6 align-middle" th:classappend="'text-bg-' + ${booking.status.badge}"
+                  th:text="${booking.status.label}">Chờ xác nhận</span></h1>
+        <form th:if="${booking.isCancellableByCustomer(today)}" th:action="@{/my/bookings/{id}/cancel(id=${booking.id})}"
+              method="post" data-confirm="Hủy đơn đặt phòng này? Thao tác không thể hoàn tác.">
+            <button type="submit" class="btn btn-outline-danger">Hủy đơn</button>
+        </form>
+    </div>
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-sm-4"><div class="small text-muted">Nhận phòng</div>
+                            <div class="fw-semibold" th:text="${@fmt.weekday(booking.checkInDate)} + ', ' + ${@fmt.date(booking.checkInDate)}">T2, 01/01</div></div>
+                        <div class="col-sm-4"><div class="small text-muted">Trả phòng</div>
+                            <div class="fw-semibold" th:text="${@fmt.weekday(booking.checkOutDate)} + ', ' + ${@fmt.date(booking.checkOutDate)}">T3, 02/01</div></div>
+                        <div class="col-sm-4"><div class="small text-muted">Số đêm · số khách</div>
+                            <div class="fw-semibold" th:text="${booking.nights} + ' đêm · ' + ${booking.numGuests} + ' khách'">1 đêm · 2 khách</div></div>
+                        <div class="col-sm-4"><div class="small text-muted">Ngày đặt</div>
+                            <div th:text="${@fmt.dateTime(booking.createdAt)}">01/01/2026 09:00</div></div>
+                        <div class="col-sm-4"><div class="small text-muted">Khuyến mãi</div>
+                            <div th:text="${booking.promotion != null ? booking.promotion.code + ' (' + @fmt.discount(booking.promotion) + ')' : 'Không'}">GIAM10</div></div>
+                    </div>
+                    <div class="alert alert-light border mt-3 mb-0 small" th:switch="${booking.status.name()}">
+                        <span th:case="'PENDING'">Khách sạn đang kiểm tra đơn, bạn sẽ được xác nhận sớm. Có thể hủy miễn phí trước ngày nhận phòng.</span>
+                        <span th:case="'CONFIRMED'">Đơn đã được xác nhận. Vui lòng mang CCCD/hộ chiếu khi nhận phòng.</span>
+                        <span th:case="'CHECKED_IN'">Bạn đang lưu trú. Chúc bạn có kỳ nghỉ vui vẻ!</span>
+                        <span th:case="'CHECKED_OUT'">Cảm ơn bạn đã lưu trú tại Thanh Bình Hotel.</span>
+                        <span th:case="*">Đơn đã bị hủy.</span>
+                    </div>
+                </div>
+            </div>
+
+            <h2 class="h5">Phòng</h2>
+            <div class="card border-0 shadow-sm mb-4">
+                <table class="table align-middle mb-0">
+                    <thead class="table-light"><tr><th>Phòng</th><th>Loại</th><th class="text-end">Giá / đêm</th><th class="text-end">Thành tiền</th></tr></thead>
+                    <tbody>
+                    <tr th:each="br : ${booking.bookingRooms}">
+                        <td class="fw-semibold" th:text="${br.room.roomNumber}">101</td>
+                        <td th:text="${br.room.roomType.name}">Standard</td>
+                        <td class="text-end" th:text="${@fmt.money(br.pricePerNight)}">800.000 đ</td>
+                        <td class="text-end" th:text="${@fmt.money(br.subtotal(booking.nights))}">800.000 đ</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <th:block th:unless="${booking.serviceUsages.isEmpty()}">
+                <h2 class="h5">Dịch vụ đã sử dụng</h2>
+                <div class="card border-0 shadow-sm mb-4">
+                    <table class="table align-middle mb-0">
+                        <thead class="table-light"><tr><th>Dịch vụ</th><th>Thời gian</th><th class="text-end">SL</th><th class="text-end">Đơn giá</th><th class="text-end">Thành tiền</th></tr></thead>
+                        <tbody>
+                        <tr th:each="u : ${booking.serviceUsages}">
+                            <td th:text="${u.service.name}">Ăn sáng</td>
+                            <td class="small" th:text="${@fmt.dateTime(u.usedAt)}">01/01 19:00</td>
+                            <td class="text-end" th:text="${u.quantity} + ' ' + ${u.service.unit}">2 suất</td>
+                            <td class="text-end" th:text="${@fmt.money(u.unitPrice)}">150.000 đ</td>
+                            <td class="text-end" th:text="${@fmt.money(u.subtotal())}">300.000 đ</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </th:block>
+
+            <!-- Đánh giá sau khi trả phòng -->
+            <div class="card border-0 shadow-sm" th:if="${booking.review != null}">
+                <div class="card-body">
+                    <h2 class="h5">Đánh giá của bạn</h2>
+                    <div class="stars fs-5" th:text="${@fmt.stars(booking.review.rating)}">★★★★★</div>
+                    <p class="mb-1" th:text="${booking.review.comment}">Nhận xét</p>
+                    <div class="small text-muted" th:text="${@fmt.dateTime(booking.review.createdAt)}">01/01/2026</div>
+                    <div class="small text-warning mt-1" th:if="${booking.review.hidden}">Đánh giá đang bị ẩn khỏi trang chủ.</div>
+                </div>
+            </div>
+            <div class="card border-0 shadow-sm" th:if="${booking.canBeReviewed()}">
+                <div class="card-body">
+                    <h2 class="h5">Đánh giá kỳ lưu trú</h2>
+                    <form th:action="@{/my/bookings/{id}/review(id=${booking.id})}" method="post">
+                        <div class="rating-input mb-3">
+                            <th:block th:each="i : ${#numbers.sequence(5, 1)}">
+                                <input type="radio" name="rating" th:id="'star' + ${i}" th:value="${i}" th:checked="${i == 5}">
+                                <label th:for="'star' + ${i}" th:title="${i} + ' sao'">★</label>
+                            </th:block>
+                        </div>
+                        <textarea class="form-control mb-3" name="comment" rows="3" maxlength="1000"
+                                  placeholder="Chia sẻ cảm nhận về phòng, dịch vụ, nhân viên…"></textarea>
+                        <button type="submit" class="btn btn-primary">Gửi đánh giá</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h2 class="h5" th:text="${booking.invoice != null ? 'Hóa đơn #' + booking.invoice.id : 'Tạm tính'}">Tạm tính</h2>
+                    <th:block th:if="${booking.invoice == null}">
+                        <dl class="row mb-0">
+                            <dt class="col-7 fw-normal">Tiền phòng</dt><dd class="col-5 text-end" th:text="${@fmt.money(booking.calculateRoomTotal())}">0</dd>
+                            <dt class="col-7 fw-normal">Dịch vụ</dt><dd class="col-5 text-end" th:text="${@fmt.money(booking.calculateServiceTotal())}">0</dd>
+                            <dt class="col-7 fw-normal">Khuyến mãi</dt><dd class="col-5 text-end text-success" th:text="'− ' + ${@fmt.money(booking.calculateDiscount())}">0</dd>
+                            <dt class="col-7 border-top pt-2">Tổng cộng</dt>
+                            <dd class="col-5 text-end border-top pt-2 fw-bold text-primary" th:text="${@fmt.money(booking.calculateEstimatedTotal())}">0</dd>
+                        </dl>
+                    </th:block>
+                    <th:block th:if="${booking.invoice != null}">
+                        <dl class="row mb-0">
+                            <dt class="col-7 fw-normal">Tiền phòng</dt><dd class="col-5 text-end" th:text="${@fmt.money(booking.invoice.roomTotal)}">0</dd>
+                            <dt class="col-7 fw-normal">Dịch vụ</dt><dd class="col-5 text-end" th:text="${@fmt.money(booking.invoice.serviceTotal)}">0</dd>
+                            <dt class="col-7 fw-normal">Khuyến mãi</dt><dd class="col-5 text-end text-success" th:text="'− ' + ${@fmt.money(booking.invoice.discountAmount)}">0</dd>
+                            <dt class="col-7 border-top pt-2">Tổng cộng</dt>
+                            <dd class="col-5 text-end border-top pt-2 fw-bold text-primary" th:text="${@fmt.money(booking.invoice.totalAmount)}">0</dd>
+                            <dt class="col-7 fw-normal">Đã thanh toán</dt><dd class="col-5 text-end" th:text="${@fmt.money(booking.invoice.paidAmount)}">0</dd>
+                        </dl>
+                        <span class="badge mt-2" th:classappend="'text-bg-' + ${booking.invoice.status.badge}" th:text="${booking.invoice.status.label}">Đã thanh toán</span>
+                    </th:block>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: confirmModal}"></div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

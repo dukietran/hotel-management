@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Đăng nhập')}"></head>
+<body class="auth-page">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-5">
+    <div class="row justify-content-center g-4">
+        <div class="col-md-7 col-lg-5">
+            <div class="card shadow border-0">
+                <div class="card-body p-4 p-lg-5">
+                    <h1 class="h3 mb-1">Đăng nhập</h1>
+                    <p class="text-muted mb-4">Dùng chung cho khách hàng, lễ tân và quản lý.</p>
+
+                    <div th:replace="~{fragments/layout :: flash}"></div>
+                    <div th:if="${param.error}" class="alert alert-danger">Sai tên đăng nhập hoặc mật khẩu.</div>
+                    <div th:if="${param.locked}" class="alert alert-warning">Tài khoản đã bị khóa. Hãy liên hệ quản lý khách sạn.</div>
+
+                    <form th:action="@{/login}" method="post" id="loginForm">
+                        <div class="mb-3">
+                            <label class="form-label" for="username">Tên đăng nhập</label>
+                            <input type="text" class="form-control form-control-lg" id="username" name="username"
+                                   th:value="${param.username}" autocomplete="username" required autofocus>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label" for="password">Mật khẩu</label>
+                            <input type="password" class="form-control form-control-lg" id="password" name="password"
+                                   autocomplete="current-password" required>
+                        </div>
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg">Đăng nhập</button>
+                        </div>
+                    </form>
+                    <p class="text-center mt-4 mb-0">Chưa có tài khoản? <a th:href="@{/register}">Đăng ký ngay</a></p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-5 col-lg-4">
+            <div class="card border-0 shadow-sm demo-accounts">
+                <div class="card-body p-4">
+                    <h2 class="h6 text-uppercase text-muted mb-3">Tài khoản demo (mật khẩu 123456)</h2>
+                    <div class="d-grid gap-2">
+                        <button type="button" class="btn btn-outline-primary text-start" data-demo-user="quanly">
+                            <strong>quanly</strong> <span class="small text-muted">· Quản lý: báo cáo, danh mục, nhân viên</span>
+                        </button>
+                        <button type="button" class="btn btn-outline-primary text-start" data-demo-user="letan">
+                            <strong>letan</strong> <span class="small text-muted">· Lễ tân: nhận / trả phòng, hóa đơn</span>
+                        </button>
+                        <button type="button" class="btn btn-outline-primary text-start" data-demo-user="khach01">
+                            <strong>khach01</strong> <span class="small text-muted">· Khách hàng: đặt phòng, đánh giá</span>
+                        </button>
+                        <button type="button" class="btn btn-outline-primary text-start" data-demo-user="khach02">
+                            <strong>khach02</strong> <span class="small text-muted">· Khách hàng thứ hai</span>
+                        </button>
+                    </div>
+                    <p class="small text-muted mt-3 mb-0">Bấm một tài khoản để điền sẵn vào form.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${form.id == null ? 'Thêm loại phòng' : 'Sửa loại phòng'})}"></head>
+<body class="staff-page">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="container-fluid">
+    <div class="row">
+        <aside th:replace="~{fragments/layout :: sidebar('room-types')}"></aside>
+        <main class="col-lg-10 col-md-9 py-4 px-lg-4">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a th:href="@{/admin/room-types}">Loại phòng</a></li>
+                    <li class="breadcrumb-item active" th:text="${form.id == null} ? 'Thêm mới' : ${form.name}">Thêm mới</li>
+                </ol>
+            </nav>
+            <h1 class="h3 mb-3" th:text="${form.id == null} ? 'Thêm loại phòng' : ('Sửa loại phòng ' + ${form.name})">Thêm loại phòng</h1>
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <form th:action="@{/admin/room-types/save}" th:object="${form}" method="post" class="row g-3">
+                        <input type="hidden" th:field="*{id}">
+                        <div class="col-md-6">
+                            <label class="form-label" for="name">Tên loại phòng *</label>
+                            <input type="text" class="form-control" th:field="*{name}" required maxlength="50">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label" for="basePrice">Giá mỗi đêm (đ) *</label>
+                            <input type="number" class="form-control" th:field="*{basePrice}" min="1000" step="1000" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label" for="capacity">Sức chứa (khách) *</label>
+                            <input type="number" class="form-control" th:field="*{capacity}" min="1" max="20" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="description">Mô tả</label>
+                            <textarea class="form-control" th:field="*{description}" rows="3" maxlength="1000"></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="imageUrl">Ảnh minh họa</label>
+                            <select class="form-select" th:field="*{imageUrl}">
+                                <option value="/images/standard.svg">Standard (xanh lá)</option>
+                                <option value="/images/deluxe.svg">Deluxe (xanh dương)</option>
+                                <option value="/images/family.svg">Family (cam)</option>
+                                <option value="/images/suite.svg">Suite (tím)</option>
+                                <option value="/images/room-default.svg">Ảnh mặc định</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 d-flex align-items-end">
+                            <img id="imagePreview" class="rounded admin-thumb-lg" th:src="@{${form.imageUrl != null ? form.imageUrl : '/images/standard.svg'}}" alt="">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label d-block">Tiện nghi trong phòng</label>
+                            <div class="d-flex flex-wrap gap-3">
+                                <div class="form-check" th:each="a : ${amenities}">
+                                    <input class="form-check-input" type="checkbox" th:field="*{amenityIds}" th:value="${a.id}">
+                                    <label class="form-check-label" th:for="${#ids.prev('amenityIds')}" th:text="${a.name}">Wi-Fi</label>
+                                </div>
+                            </div>
+                            <div class="form-text">Thêm tiện nghi mới ở mục <a th:href="@{/admin/amenities}">Tiện nghi</a>.</div>
+                        </div>
+                        <div class="col-12 d-flex justify-content-between">
+                            <a class="btn btn-light" th:href="@{/admin/room-types}">Hủy</a>
+                            <button type="submit" class="btn btn-primary px-4">Lưu loại phòng</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

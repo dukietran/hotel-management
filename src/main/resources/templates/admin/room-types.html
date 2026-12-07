@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Loại phòng')}"></head>
+<body class="staff-page">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="container-fluid">
+    <div class="row">
+        <aside th:replace="~{fragments/layout :: sidebar('room-types')}"></aside>
+        <main class="col-lg-10 col-md-9 py-4 px-lg-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h1 class="h3 mb-0">Loại phòng</h1>
+                <a class="btn btn-primary" th:href="@{/admin/room-types/new}">+ Thêm loại phòng</a>
+            </div>
+            <div th:replace="~{fragments/layout :: flash}"></div>
+            <div class="card border-0 shadow-sm">
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead class="table-light">
+                        <tr><th style="width: 110px">Ảnh</th><th>Tên loại phòng</th><th class="text-end">Giá / đêm</th><th class="text-center">Sức chứa</th>
+                            <th>Tiện nghi</th><th class="text-center">Số phòng</th><th></th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="t : ${roomTypes}">
+                            <td><img th:src="@{${@fmt.roomImage(t)}}" class="rounded admin-thumb" alt=""></td>
+                            <td><div class="fw-semibold" th:text="${t.name}">Standard</div>
+                                <div class="small text-muted text-truncate" style="max-width: 320px" th:text="${t.description}">Mô tả</div></td>
+                            <td class="text-end text-nowrap" th:text="${@fmt.money(t.basePrice)}">800.000 đ</td>
+                            <td class="text-center" th:text="${t.capacity} + ' khách'">2</td>
+                            <td><span class="badge rounded-pill amenity-chip me-1 mb-1" th:each="a : ${t.amenities}" th:text="${a.name}">Wi-Fi</span></td>
+                            <td class="text-center" th:text="${roomCounts.get(t.id)}">0</td>
+                            <td class="text-end text-nowrap">
+                                <a class="btn btn-sm btn-outline-primary" th:href="@{/admin/room-types/{id}/edit(id=${t.id})}">Sửa</a>
+                                <form class="d-inline" th:action="@{/admin/room-types/{id}/delete(id=${t.id})}" method="post"
+                                      th:data-confirm="'Xóa loại phòng ' + ${t.name} + '?'">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Xóa</button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <p class="small text-muted mt-2">Chỉ xóa được loại phòng chưa có phòng nào. Giá mới chỉ áp dụng cho các đơn đặt sau khi sửa
+                (đơn cũ giữ nguyên giá tại thời điểm đặt).</p>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: confirmModal}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

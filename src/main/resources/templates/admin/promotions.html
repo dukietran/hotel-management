@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Khuyến mãi')}"></head>
+<body class="staff-page">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="container-fluid">
+    <div class="row">
+        <aside th:replace="~{fragments/layout :: sidebar('promotions')}"></aside>
+        <main class="col-lg-10 col-md-9 py-4 px-lg-4">
+            <h1 class="h3 mb-3">Mã khuyến mãi</h1>
+            <div th:replace="~{fragments/layout :: flash}"></div>
+            <div class="row g-4">
+                <div class="col-xl-4">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body">
+                            <h2 class="h5" th:text="${form.id == null} ? 'Tạo mã khuyến mãi' : ('Sửa mã ' + ${form.code})">Tạo mã khuyến mãi</h2>
+                            <form th:action="@{/admin/promotions/save}" th:object="${form}" method="post" class="row g-3">
+                                <input type="hidden" th:field="*{id}">
+                                <div class="col-12">
+                                    <label class="form-label" for="code">Mã *</label>
+                                    <input type="text" class="form-control text-uppercase" th:field="*{code}" required maxlength="30" placeholder="vd: HE2026">
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label" for="description">Mô tả</label>
+                                    <input type="text" class="form-control" th:field="*{description}" maxlength="255">
+                                </div>
+                                <div class="col-7">
+                                    <label class="form-label" for="discountType">Loại giảm giá *</label>
+                                    <select class="form-select" th:field="*{discountType}">
+                                        <option th:each="t : ${discountTypes}" th:value="${t.name()}" th:text="${t.label}">Giảm theo %</option>
+                                    </select>
+                                </div>
+                                <div class="col-5">
+                                    <label class="form-label" for="discountValue">Giá trị *</label>
+                                    <input type="number" class="form-control" th:field="*{discountValue}" min="1" step="any" required>
+                                    <div class="form-text">% hoặc số tiền (đ)</div>
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label" for="validFrom">Từ ngày *</label>
+                                    <input type="date" class="form-control" th:field="*{validFrom}" required>
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label" for="validTo">Đến ngày *</label>
+                                    <input type="date" class="form-control" th:field="*{validTo}" required>
+                                </div>
+                                <div class="col-12 d-flex justify-content-between">
+                                    <a class="btn btn-light" th:href="@{/admin/promotions}" th:if="${form.id != null}">Hủy sửa</a>
+                                    <span th:unless="${form.id != null}"></span>
+                                    <button type="submit" class="btn btn-primary">Lưu khuyến mãi</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-8">
+                    <div class="card border-0 shadow-sm">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light"><tr><th>Mã</th><th>Mức giảm</th><th>Hiệu lực</th><th>Trạng thái</th><th></th></tr></thead>
+                                <tbody>
+                                <tr th:each="p : ${promotions}" th:classappend="${p.id == form.id} ? 'table-active'">
+                                    <td><div class="fw-semibold font-monospace" th:text="${p.code}">GIAM10</div>
+                                        <div class="small text-muted" th:text="${p.description}">Mô tả</div></td>
+                                    <td class="text-nowrap" th:text="${@fmt.discount(p)}">Giảm 10%</td>
+                                    <td class="small text-nowrap" th:text="${@fmt.date(p.validFrom)} + ' → ' + ${@fmt.date(p.validTo)}">01/01 → 31/01</td>
+                                    <td>
+                                        <span th:if="${!p.active}" class="badge text-bg-secondary">Đã tắt</span>
+                                        <span th:if="${p.active and p.isValidOn(today)}" class="badge text-bg-success">Đang áp dụng</span>
+                                        <span th:if="${p.active and today.isAfter(p.validTo)}" class="badge text-bg-danger">Hết hạn</span>
+                                        <span th:if="${p.active and today.isBefore(p.validFrom)}" class="badge text-bg-info">Sắp áp dụng</span>
+                                    </td>
+                                    <td class="text-end text-nowrap">
+                                        <a class="btn btn-sm btn-outline-primary" th:href="@{/admin/promotions/{id}/edit(id=${p.id})}">Sửa</a>
+                                        <form class="d-inline" th:action="@{/admin/promotions/{id}/toggle(id=${p.id})}" method="post">
+                                            <button type="submit" class="btn btn-sm btn-outline-secondary" th:text="${p.active} ? 'Tắt' : 'Bật'">Tắt</button>
+                                        </form>
+                                        <form class="d-inline" th:action="@{/admin/promotions/{id}/delete(id=${p.id})}" method="post"
+                                              th:data-confirm="'Xóa mã ' + ${p.code} + '?'">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Xóa</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <p class="small text-muted mt-2">Mã giảm theo % hoặc số tiền cố định (mẫu Strategy: PercentDiscount / FixedAmountDiscount).
+                        Mã đã dùng cho đơn đặt phòng chỉ có thể tắt, không xóa.</p>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: confirmModal}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

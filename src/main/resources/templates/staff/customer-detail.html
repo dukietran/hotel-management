@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head(${customer.fullName})}"></head>
+<body class="staff-page">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="container-fluid">
+    <div class="row">
+        <aside th:replace="~{fragments/layout :: sidebar('customers')}"></aside>
+        <main class="col-lg-10 col-md-9 py-4 px-lg-4">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a th:href="@{/staff/customers}">Khách hàng</a></li>
+                    <li class="breadcrumb-item active" th:text="${customer.fullName}">Khách</li>
+                </ol>
+            </nav>
+            <h1 class="h3 mb-3" th:text="${customer.fullName}">Khách</h1>
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <div class="row g-4">
+                <div class="col-xl-5">
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-body">
+                            <h2 class="h5">Thông tin khách hàng</h2>
+                            <form th:action="@{/staff/customers/{id}(id=${customer.id})}" th:object="${form}" method="post" class="row g-3">
+                                <div class="col-12">
+                                    <label class="form-label" for="fullName">Họ tên</label>
+                                    <input type="text" class="form-control" th:field="*{fullName}" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label" for="phone">Điện thoại</label>
+                                    <input type="tel" class="form-control" th:field="*{phone}" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label" for="idCardNo">CCCD / hộ chiếu</label>
+                                    <input type="text" class="form-control" th:field="*{idCardNo}">
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label" for="email">Email</label>
+                                    <input type="email" class="form-control" th:field="*{email}">
+                                </div>
+                                <div class="col-12 text-end"><button type="submit" class="btn btn-primary">Lưu</button></div>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body">
+                            <h2 class="h5">Tài khoản trực tuyến</h2>
+                            <th:block th:if="${customer.hasAccount()}">
+                                <div>Tên đăng nhập: <strong th:text="${customer.username}">khach01</strong></div>
+                                <div>Trạng thái: <span class="badge" th:classappend="'text-bg-' + ${customer.status.badge}" th:text="${customer.status.label}">Hoạt động</span></div>
+                                <div class="mt-3" sec:authorize="hasRole('MANAGER')">
+                                    <form th:if="${customer.active}" th:action="@{/admin/users/{id}/lock(id=${customer.id})}" method="post"
+                                          data-confirm="Khóa tài khoản này? Khách sẽ không đăng nhập được.">
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">Khóa tài khoản</button>
+                                    </form>
+                                    <form th:unless="${customer.active}" th:action="@{/admin/users/{id}/unlock(id=${customer.id})}" method="post">
+                                        <button type="submit" class="btn btn-outline-success btn-sm">Mở khóa tài khoản</button>
+                                    </form>
+                                </div>
+                                <div class="small text-muted mt-2" sec:authorize="!hasRole('MANAGER')">Chỉ quản lý mới khóa / mở khóa tài khoản.</div>
+                            </th:block>
+                            <p class="text-muted mb-0" th:unless="${customer.hasAccount()}">Khách vãng lai, chưa đăng ký tài khoản trực tuyến.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-7">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-header bg-white fw-semibold" th:text="'Lịch sử đặt phòng (' + ${bookings.size()} + ' đơn)'">Lịch sử</div>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light"><tr><th>Mã</th><th>Nhận → Trả</th><th>Phòng</th><th class="text-end">Tổng tiền</th><th>Trạng thái</th></tr></thead>
+                                <tbody>
+                                <tr th:if="${bookings.isEmpty()}"><td colspan="5" class="text-muted">Chưa có đơn.</td></tr>
+                                <tr th:each="b : ${bookings}">
+                                    <td><a th:href="@{/staff/bookings/{id}(id=${b.id})}" th:text="'#' + ${b.id}">#1</a></td>
+                                    <td class="small" th:text="${@fmt.date(b.checkInDate)} + ' → ' + ${@fmt.date(b.checkOutDate)}">01/01 → 02/01</td>
+                                    <td th:text="${b.roomNumbers}">101</td>
+                                    <td class="text-end" th:text="${@fmt.money(b.invoice != null ? b.invoice.totalAmount : b.calculateEstimatedTotal())}">0</td>
+                                    <td><span class="badge" th:classappend="'text-bg-' + ${b.status.badge}" th:text="${b.status.label}">Đã trả phòng</span></td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: confirmModal}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

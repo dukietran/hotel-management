@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Tìm phòng trống')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4">
+    <h1 class="h3 mb-3">Tìm phòng trống</h1>
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <!-- Bộ lọc tìm kiếm -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <form th:action="@{/rooms/search}" method="get" class="row g-3 align-items-end">
+                <div class="col-6 col-md-2">
+                    <label class="form-label" for="checkIn">Nhận phòng</label>
+                    <input type="date" class="form-control" id="checkIn" name="checkIn" th:value="${checkIn}"
+                           th:min="${@fmt.today()}" required>
+                </div>
+                <div class="col-6 col-md-2">
+                    <label class="form-label" for="checkOut">Trả phòng</label>
+                    <input type="date" class="form-control" id="checkOut" name="checkOut" th:value="${checkOut}" required>
+                </div>
+                <div class="col-4 col-md-1">
+                    <label class="form-label" for="guests">Số khách</label>
+                    <input type="number" class="form-control" id="guests" name="guests" th:value="${guests}" min="1" max="20">
+                </div>
+                <div class="col-8 col-md-2">
+                    <label class="form-label" for="roomTypeId">Loại phòng</label>
+                    <select class="form-select" id="roomTypeId" name="roomTypeId">
+                        <option value="">Tất cả</option>
+                        <option th:each="t : ${roomTypes}" th:value="${t.id}" th:text="${t.name}"
+                                th:selected="${t.id == roomTypeId}">Standard</option>
+                    </select>
+                </div>
+                <div class="col-6 col-md-2">
+                    <label class="form-label" for="minPrice">Giá từ (đ/đêm)</label>
+                    <input type="number" class="form-control" id="minPrice" name="minPrice" min="0" step="50000"
+                           th:value="${minPrice != null ? @fmt.plain(minPrice) : ''}" placeholder="0">
+                </div>
+                <div class="col-6 col-md-2">
+                    <label class="form-label" for="maxPrice">Đến (đ/đêm)</label>
+                    <input type="number" class="form-control" id="maxPrice" name="maxPrice" min="0" step="50000"
+                           th:value="${maxPrice != null ? @fmt.plain(maxPrice) : ''}" placeholder="Không giới hạn">
+                </div>
+                <div class="col-12 col-md-1 d-grid">
+                    <button type="submit" class="btn btn-primary">Tìm</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div th:if="${searchError}" class="alert alert-warning" th:text="${searchError}">Lỗi tìm kiếm</div>
+
+    <th:block th:unless="${searchError}">
+        <p class="text-muted">
+            <span th:text="${@fmt.date(checkIn)}">01/01</span> → <span th:text="${@fmt.date(checkOut)}">02/01</span>
+            (<strong th:text="${nights} + ' đêm'">1 đêm</strong>) ·
+            <strong th:text="${rooms.size()}">5</strong> phòng còn trống phù hợp.
+            Có thể chọn nhiều phòng nếu đoàn đông khách.
+        </p>
+
+        <div th:if="${rooms.isEmpty()}" class="empty-state">
+            <h2 class="h5">Không còn phòng phù hợp</h2>
+            <p class="text-muted mb-0">Hãy thử đổi ngày, giảm số khách cho mỗi phòng hoặc bỏ bớt bộ lọc.</p>
+        </div>
+
+        <!-- Chọn phòng rồi chuyển sang trang xác nhận đặt phòng -->
+        <form th:unless="${rooms.isEmpty()}" th:action="@{/booking/new}" method="get" id="roomPicker">
+            <input type="hidden" name="checkInDate" th:value="${checkIn}">
+            <input type="hidden" name="checkOutDate" th:value="${checkOut}">
+            <input type="hidden" name="numGuests" th:value="${guests}">
+
+            <div class="row g-3">
+                <div class="col-md-6 col-xl-4" th:each="room : ${rooms}">
+                    <label class="card room-option h-100 border-0 shadow-sm">
+                        <div class="row g-0 h-100">
+                            <div class="col-4">
+                                <img th:src="@{${@fmt.roomImage(room.roomType)}}" class="room-thumb" alt="">
+                            </div>
+                            <div class="col-8">
+                                <div class="card-body py-3">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div>
+                                            <div class="fw-semibold" th:text="'Phòng ' + ${room.roomNumber}">Phòng 101</div>
+                                            <div class="small text-muted"
+                                                 th:text="${room.roomType.name} + ' · Tầng ' + ${room.floor} + ' · ' + ${room.roomType.capacity} + ' khách'">
+                                                Standard · Tầng 1 · 2 khách</div>
+                                        </div>
+                                        <input class="form-check-input fs-5 room-check" type="checkbox" name="roomIds"
+                                               th:value="${room.id}" th:data-capacity="${room.roomType.capacity}"
+                                               th:data-price="${@fmt.plain(room.roomType.basePrice)}">
+                                    </div>
+                                    <div class="mt-2">
+                                        <span class="price" th:text="${@fmt.money(room.roomType.basePrice)}">800.000 đ</span>
+                                        <span class="small text-muted">/ đêm</span>
+                                    </div>
+                                    <div class="small text-muted"
+                                         th:text="'Tổng ' + ${nights} + ' đêm: ' + ${@fmt.money(@fmt.times(room.roomType.basePrice, nights))}">
+                                        Tổng 1 đêm: 800.000 đ</div>
+                                </div>
+                            </div>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Thanh tóm tắt cố định ở cuối màn hình -->
+            <div class="picker-bar shadow-lg" th:data-nights="${nights}" th:data-guests="${guests}">
+                <div class="container d-flex flex-wrap gap-3 justify-content-between align-items-center">
+                    <div>
+                        Đã chọn <strong id="pickCount">0</strong> phòng · sức chứa <strong id="pickCapacity">0</strong>
+                        / <span th:text="${guests}">2</span> khách · tạm tính <strong id="pickTotal">0 đ</strong>
+                        <div class="small text-warning" id="pickWarning" hidden>Sức chứa chưa đủ cho số khách, hãy chọn thêm phòng.</div>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="small text-white-50" sec:authorize="hasAnyRole('RECEPTIONIST','MANAGER')">
+                            Nhân viên đặt cho khách tại mục "Đặt phòng tại quầy".</span>
+                        <span class="small text-white-50" sec:authorize="isAnonymous()">Bạn sẽ được yêu cầu đăng nhập.</span>
+                        <button type="submit" class="btn btn-warning" id="pickSubmit" disabled>Tiếp tục đặt phòng</button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </th:block>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

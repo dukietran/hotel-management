@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<!--
+  Các fragment dùng chung cho mọi trang:
+  head(title), navbar, flash, footer, sidebar(active), scripts, confirmModal
+-->
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' · Thanh Bình Hotel'">Thanh Bình Hotel</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/logo.svg}">
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+
+<!-- ===================== Thanh điều hướng ===================== -->
+<nav th:fragment="navbar" class="navbar navbar-expand-lg navbar-dark bg-brand sticky-top shadow-sm">
+    <div class="container-fluid px-lg-4">
+        <a class="navbar-brand d-flex align-items-center gap-2 fw-semibold" th:href="@{/}">
+            <img th:src="@{/images/logo.svg}" src="/images/logo.svg" alt="" width="30" height="30">
+            <span>Thanh Bình Hotel</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                aria-controls="mainNav" aria-expanded="false" aria-label="Mở menu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mainNav">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item"><a class="nav-link" th:href="@{/} + '#room-types'">Loại phòng</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/rooms/search}">Tìm phòng trống</a></li>
+                <li class="nav-item" sec:authorize="hasRole('CUSTOMER')">
+                    <a class="nav-link" th:href="@{/my/bookings}">Đơn đặt phòng của tôi</a>
+                </li>
+                <li class="nav-item" sec:authorize="hasAnyRole('RECEPTIONIST','MANAGER')">
+                    <a class="nav-link" th:href="@{/staff}">Quầy lễ tân</a>
+                </li>
+                <li class="nav-item" sec:authorize="hasRole('MANAGER')">
+                    <a class="nav-link" th:href="@{/admin/reports}">Quản trị</a>
+                </li>
+            </ul>
+            <div class="d-flex gap-2" sec:authorize="isAnonymous()">
+                <a class="btn btn-outline-light btn-sm" th:href="@{/login}">Đăng nhập</a>
+                <a class="btn btn-warning btn-sm" th:href="@{/register}">Đăng ký</a>
+            </div>
+            <div class="dropdown" sec:authorize="isAuthenticated()">
+                <button class="btn btn-outline-light btn-sm dropdown-toggle d-flex align-items-center gap-2"
+                        type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <span class="avatar" th:text="${@fmt.initial(#authentication.principal.fullName)}">A</span>
+                    <span th:text="${#authentication.principal.fullName}">Người dùng</span>
+                    <span class="badge text-bg-light" th:text="${#authentication.principal.role.label}">Vai trò</span>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end shadow">
+                    <li><span class="dropdown-item-text small text-muted">
+                        Tài khoản: <strong th:text="${#authentication.name}">user</strong></span></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item" th:href="@{/account/profile}">Thông tin cá nhân</a></li>
+                    <li><a class="dropdown-item" th:href="@{/account/password}">Đổi mật khẩu</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li>
+                        <form th:action="@{/logout}" method="post" class="px-2">
+                            <button type="submit" class="dropdown-item text-danger rounded">Đăng xuất</button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- ===================== Thông báo (flash) ===================== -->
+<div th:fragment="flash">
+    <div th:if="${success}" class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+        <span th:text="${success}">Thành công</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+    </div>
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+        <strong>Không thực hiện được:</strong> <span th:text="${error}">Lỗi</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+    </div>
+</div>
+
+<!-- ===================== Chân trang ===================== -->
+<footer th:fragment="footer" class="site-footer mt-5">
+    <div class="container py-4">
+        <div class="row g-4">
+            <div class="col-md-5">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <img th:src="@{/images/logo.svg}" src="/images/logo.svg" alt="" width="28" height="28">
+                    <strong>Thanh Bình Hotel</strong>
+                </div>
+                <p class="small mb-0">Số 1 Đường Thanh Bình, Hà Đông, Hà Nội · Hotline 1900 6868</p>
+            </div>
+            <div class="col-md-4 small">
+                <div class="fw-semibold mb-1">Bài tập lớn môn Kỹ thuật lập trình hướng đối tượng</div>
+                <div>Website quản lý khách sạn · Java Spring Boot</div>
+            </div>
+            <div class="col-md-3 small text-md-end">
+                <div>Sinh viên: Trần Trung Đức</div>
+                <div>MSSV: K23DTCN445</div>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<!-- ===================== Thanh bên cho nhân viên ===================== -->
+<aside th:fragment="sidebar(active)" class="col-lg-2 col-md-3 sidebar py-3">
+    <div class="sidebar-title">Lễ tân</div>
+    <a class="sidebar-link" th:classappend="${active == 'dashboard'} ? 'active'" th:href="@{/staff}">
+        <svg class="ico"><use th:href="@{/images/icons.svg#activity}"></use></svg> Tổng quan hôm nay</a>
+    <a class="sidebar-link" th:classappend="${active == 'rooms'} ? 'active'" th:href="@{/staff/rooms}">
+        <svg class="ico"><use th:href="@{/images/icons.svg#grid}"></use></svg> Sơ đồ phòng</a>
+    <a class="sidebar-link" th:classappend="${active == 'bookings'} ? 'active'" th:href="@{/staff/bookings}">
+        <svg class="ico"><use th:href="@{/images/icons.svg#calendar}"></use></svg> Đơn đặt phòng</a>
+    <a class="sidebar-link" th:classappend="${active == 'booking-new'} ? 'active'" th:href="@{/staff/bookings/new}">
+        <svg class="ico"><use th:href="@{/images/icons.svg#plus}"></use></svg> Đặt phòng tại quầy</a>
+    <a class="sidebar-link" th:classappend="${active == 'invoices'} ? 'active'" th:href="@{/staff/invoices}">
+        <svg class="ico"><use th:href="@{/images/icons.svg#file}"></use></svg> Hóa đơn</a>
+    <a class="sidebar-link" th:classappend="${active == 'customers'} ? 'active'" th:href="@{/staff/customers}">
+        <svg class="ico"><use th:href="@{/images/icons.svg#users}"></use></svg> Khách hàng</a>
+
+    <th:block sec:authorize="hasRole('MANAGER')">
+        <div class="sidebar-title mt-3">Quản lý</div>
+        <a class="sidebar-link" th:classappend="${active == 'reports'} ? 'active'" th:href="@{/admin/reports}">
+            <svg class="ico"><use th:href="@{/images/icons.svg#chart}"></use></svg> Báo cáo thống kê</a>
+        <a class="sidebar-link" th:classappend="${active == 'room-types'} ? 'active'" th:href="@{/admin/room-types}">
+            <svg class="ico"><use th:href="@{/images/icons.svg#layers}"></use></svg> Loại phòng</a>
+        <a class="sidebar-link" th:classappend="${active == 'admin-rooms'} ? 'active'" th:href="@{/admin/rooms}">
+            <svg class="ico"><use th:href="@{/images/icons.svg#bed}"></use></svg> Phòng</a>
+        <a class="sidebar-link" th:classappend="${active == 'amenities'} ? 'active'" th:href="@{/admin/amenities}">
+            <svg class="ico"><use th:href="@{/images/icons.svg#check}"></use></svg> Tiện nghi</a>
+        <a class="sidebar-link" th:classappend="${active == 'services'} ? 'active'" th:href="@{/admin/services}">
+            <svg class="ico"><use th:href="@{/images/icons.svg#coffee}"></use></svg> Dịch vụ</a>
+        <a class="sidebar-link" th:classappend="${active == 'promotions'} ? 'active'" th:href="@{/admin/promotions}">
+            <svg class="ico"><use th:href="@{/images/icons.svg#tag}"></use></svg> Khuyến mãi</a>
+        <a class="sidebar-link" th:classappend="${active == 'employees'} ? 'active'" th:href="@{/admin/employees}">
+            <svg class="ico"><use th:href="@{/images/icons.svg#briefcase}"></use></svg> Nhân viên</a>
+        <a class="sidebar-link" th:classappend="${active == 'reviews'} ? 'active'" th:href="@{/admin/reviews}">
+            <svg class="ico"><use th:href="@{/images/icons.svg#star}"></use></svg> Đánh giá</a>
+    </th:block>
+</aside>
+
+<!-- ===================== Hộp thoại xác nhận (dùng cho form có data-confirm) ===================== -->
+<div th:fragment="confirmModal" class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Xác nhận thao tác</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body" id="confirmModalText">Bạn chắc chắn muốn thực hiện?</div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Không</button>
+                <button type="button" class="btn btn-primary" id="confirmModalOk">Đồng ý</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===================== Script ===================== -->
+<th:block th:fragment="scripts">
+    <script th:src="@{/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js}"></script>
+    <script th:src="@{/js/app.js}"></script>
+</th:block>
+
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Xác nhận đặt phòng')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a th:href="@{/rooms/search(checkIn=${form.checkInDate},checkOut=${form.checkOutDate},guests=${form.numGuests})}">Tìm phòng</a></li>
+            <li class="breadcrumb-item active">Xác nhận đặt phòng</li>
+        </ol>
+    </nav>
+    <h1 class="h3 mb-3">Xác nhận đặt phòng</h1>
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="row text-center g-3 mb-3">
+                        <div class="col-4">
+                            <div class="small text-muted">Nhận phòng</div>
+                            <div class="fw-semibold" th:text="${@fmt.date(form.checkInDate)}">01/01/2026</div>
+                            <div class="small text-muted" th:text="${@fmt.weekday(form.checkInDate)} + ', từ 14:00'">Thứ hai</div>
+                        </div>
+                        <div class="col-4">
+                            <div class="small text-muted">Trả phòng</div>
+                            <div class="fw-semibold" th:text="${@fmt.date(form.checkOutDate)}">02/01/2026</div>
+                            <div class="small text-muted" th:text="${@fmt.weekday(form.checkOutDate)} + ', trước 12:00'">Thứ ba</div>
+                        </div>
+                        <div class="col-4">
+                            <div class="small text-muted">Thời gian · Số khách</div>
+                            <div class="fw-semibold" th:text="${estimate.nights} + ' đêm · ' + ${form.numGuests} + ' khách'">1 đêm · 2 khách</div>
+                        </div>
+                    </div>
+                    <table class="table align-middle mb-0">
+                        <thead class="table-light">
+                        <tr><th>Phòng</th><th>Loại phòng</th><th class="text-end">Giá / đêm</th><th class="text-end">Số đêm</th><th class="text-end">Thành tiền</th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="line : ${estimate.lines}">
+                            <td class="fw-semibold" th:text="${line.room.roomNumber}">101</td>
+                            <td><span th:text="${line.room.roomType.name}">Standard</span>
+                                <span class="small text-muted" th:text="'(' + ${line.room.roomType.capacity} + ' khách)'">(2 khách)</span></td>
+                            <td class="text-end" th:text="${@fmt.money(line.pricePerNight)}">800.000 đ</td>
+                            <td class="text-end" th:text="${estimate.nights}">1</td>
+                            <td class="text-end" th:text="${@fmt.money(line.subtotal)}">800.000 đ</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div th:if="${estimate.totalCapacity < form.numGuests}" class="alert alert-warning mt-3">
+                Các phòng đã chọn chỉ chứa tối đa <strong th:text="${estimate.totalCapacity}">2</strong> khách, ít hơn
+                <strong th:text="${form.numGuests}">3</strong> khách. Hãy quay lại chọn thêm phòng.
+            </div>
+
+            <!-- Áp dụng mã khuyến mãi: tải lại trang với mã mới -->
+            <div class="card border-0 shadow-sm mt-3">
+                <div class="card-body">
+                    <form th:action="@{/booking/new}" method="get" class="row g-2 align-items-end">
+                        <input type="hidden" name="roomIds" th:each="id : ${form.roomIds}" th:value="${id}">
+                        <input type="hidden" name="checkInDate" th:value="${form.checkInDate}">
+                        <input type="hidden" name="checkOutDate" th:value="${form.checkOutDate}">
+                        <input type="hidden" name="numGuests" th:value="${form.numGuests}">
+                        <div class="col-sm-8">
+                            <label class="form-label" for="promotionCode">Mã khuyến mãi</label>
+                            <input type="text" class="form-control text-uppercase" id="promotionCode" name="promotionCode"
+                                   th:value="${form.promotionCode}" placeholder="Ví dụ: GIAM10">
+                        </div>
+                        <div class="col-sm-4 d-grid">
+                            <button type="submit" class="btn btn-outline-primary">Áp dụng</button>
+                        </div>
+                    </form>
+                    <div th:if="${estimate.promotionMessage}" class="mt-2 small"
+                         th:classappend="${estimate.promotionValid} ? 'text-success' : 'text-danger'"
+                         th:text="${estimate.promotionMessage}">Đã áp dụng mã</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h2 class="h5">Tạm tính</h2>
+                    <dl class="row mb-0">
+                        <dt class="col-7 fw-normal">Tiền phòng</dt>
+                        <dd class="col-5 text-end" th:text="${@fmt.money(estimate.roomTotal)}">800.000 đ</dd>
+                        <dt class="col-7 fw-normal">Khuyến mãi</dt>
+                        <dd class="col-5 text-end text-success" th:text="'− ' + ${@fmt.money(estimate.discount)}">− 0 đ</dd>
+                        <dt class="col-7 border-top pt-2">Tổng cộng</dt>
+                        <dd class="col-5 text-end border-top pt-2 fs-5 fw-bold text-primary" th:text="${@fmt.money(estimate.total)}">800.000 đ</dd>
+                    </dl>
+                    <p class="small text-muted">Dịch vụ phát sinh (ăn sáng, giặt ủi…) được tính khi trả phòng.
+                        Thanh toán tại quầy bằng tiền mặt, thẻ hoặc chuyển khoản.</p>
+                    <form th:action="@{/booking}" method="post">
+                        <input type="hidden" name="roomIds" th:each="id : ${form.roomIds}" th:value="${id}">
+                        <input type="hidden" name="checkInDate" th:value="${form.checkInDate}">
+                        <input type="hidden" name="checkOutDate" th:value="${form.checkOutDate}">
+                        <input type="hidden" name="numGuests" th:value="${form.numGuests}">
+                        <input type="hidden" name="promotionCode" th:if="${estimate.promotionValid}" th:value="${form.promotionCode}">
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg"
+                                    th:disabled="${estimate.totalCapacity < form.numGuests}">Xác nhận đặt phòng</button>
+                        </div>
+                    </form>
+                    <p class="small text-muted mt-2 mb-0">Đơn sẽ ở trạng thái <em>Chờ xác nhận</em> cho đến khi lễ tân xác nhận.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

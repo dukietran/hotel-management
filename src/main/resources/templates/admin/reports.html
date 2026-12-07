@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Báo cáo thống kê')}"></head>
+<body class="staff-page">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="container-fluid">
+    <div class="row">
+        <aside th:replace="~{fragments/layout :: sidebar('reports')}"></aside>
+        <main class="col-lg-10 col-md-9 py-4 px-lg-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                <h1 class="h3 mb-0">Báo cáo thống kê</h1>
+                <div class="btn-group" role="group" aria-label="Khoảng thời gian">
+                    <a th:each="d : ${ {7, 30, 90} }" class="btn" th:classappend="${d == days} ? 'btn-primary' : 'btn-outline-primary'"
+                       th:href="@{/admin/reports(days=${d})}" th:text="${d} + ' ngày'">30 ngày</a>
+                </div>
+            </div>
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-xl-2">
+                    <div class="kpi kpi-success"><div class="kpi-label">Doanh thu tháng này</div>
+                        <div class="kpi-value fs-5" th:text="${@fmt.money(revenueMonth)}">0 đ</div></div>
+                </div>
+                <div class="col-6 col-xl-2">
+                    <div class="kpi"><div class="kpi-label" th:text="'Doanh thu ' + ${days} + ' ngày'">Doanh thu</div>
+                        <div class="kpi-value fs-5" th:text="${@fmt.money(revenueRange)}">0 đ</div></div>
+                </div>
+                <div class="col-6 col-xl-2">
+                    <div class="kpi"><div class="kpi-label">Công suất đêm nay</div>
+                        <div class="kpi-value" th:text="${occupancyToday} + '%'">0%</div></div>
+                </div>
+                <div class="col-6 col-xl-2">
+                    <div class="kpi"><div class="kpi-label" th:text="'Công suất TB ' + ${days} + ' ngày'">Công suất TB</div>
+                        <div class="kpi-value" th:text="${avgOccupancy} + '%'">0%</div></div>
+                </div>
+                <div class="col-6 col-xl-2">
+                    <div class="kpi"><div class="kpi-label">Khách đang ở</div>
+                        <div class="kpi-value" th:text="${inHouseCount}">0</div></div>
+                </div>
+                <div class="col-6 col-xl-2">
+                    <div class="kpi kpi-warning"><div class="kpi-label">Đơn chờ xác nhận</div>
+                        <div class="kpi-value" th:text="${pendingCount}">0</div></div>
+                </div>
+            </div>
+
+            <!-- Doanh thu theo ngày -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <h2 class="h5" th:text="'Doanh thu theo ngày (' + ${days} + ' ngày gần nhất)'">Doanh thu theo ngày</h2>
+                        <span class="text-muted small">Tính theo tiền đã thu (ngày thanh toán)</span>
+                    </div>
+                    <div class="chart" th:with="step=${days > 30 ? 10 : (days > 7 ? 5 : 1)}">
+                        <div class="chart-col" th:each="p, st : ${revenueByDay}"
+                             th:title="${p.label} + ': ' + ${@fmt.money(p.value)}">
+                            <div class="chart-value" th:if="${days <= 30 and p.value.signum() > 0}" th:text="${@fmt.shortMoney(p.value)}">1tr</div>
+                            <div class="chart-bar" th:style="'height:' + ${p.percent} + '%'"></div>
+                            <div class="chart-label" th:text="${st.index % step == 0 or st.last} ? ${p.label} : ''">01/01</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4 mb-4">
+                <!-- Doanh thu theo tháng -->
+                <div class="col-xl-7">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body">
+                            <h2 class="h5">Doanh thu 12 tháng gần nhất</h2>
+                            <div class="chart chart-month">
+                                <div class="chart-col" th:each="p : ${revenueByMonth}" th:title="${p.label} + ': ' + ${@fmt.money(p.value)}">
+                                    <div class="chart-value" th:text="${p.value.signum() > 0} ? ${@fmt.shortMoney(p.value)} : ''">10tr</div>
+                                    <div class="chart-bar bar-alt" th:style="'height:' + ${p.percent} + '%'"></div>
+                                    <div class="chart-label" th:text="${#strings.substring(p.label, 0, 2)}">01</div>
+                                </div>
+                            </div>
+                            <div class="small text-muted mt-2">Nhãn trục ngang: tháng (MM). Rê chuột lên cột để xem số tiền.</div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Theo loại phòng -->
+                <div class="col-xl-5">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body">
+                            <h2 class="h5" th:text="'Theo loại phòng (' + ${days} + ' ngày)'">Theo loại phòng</h2>
+                            <table class="table align-middle mb-0">
+                                <thead><tr><th>Loại phòng</th><th class="text-end">Đêm đã bán</th><th class="text-end">Doanh thu phòng</th></tr></thead>
+                                <tbody th:with="totalRevenue=${roomTypeStats.isEmpty() ? 0 : #aggregates.sum(roomTypeStats.![revenue])}">
+                                <tr th:each="s : ${roomTypeStats}">
+                                    <td>
+                                        <div class="fw-semibold" th:text="${s.roomType.name}">Standard</div>
+                                        <div class="progress mt-1" style="height: 6px">
+                                            <div class="progress-bar" th:style="'width:' + ${@fmt.percent(s.revenue, totalRevenue)} + '%'"></div>
+                                        </div>
+                                    </td>
+                                    <td class="text-end" th:text="${s.nights}">0</td>
+                                    <td class="text-end">
+                                        <div th:text="${@fmt.money(s.revenue)}">0</div>
+                                        <div class="small text-muted" th:text="${@fmt.percent(s.revenue, totalRevenue)} + '%'">0%</div>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Công suất phòng theo ngày -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h2 class="h5" th:text="'Công suất phòng theo ngày (%) – trung bình ' + ${avgOccupancy} + '%'">Công suất phòng</h2>
+                    <div class="chart chart-occupancy" th:with="step=${days > 30 ? 10 : (days > 7 ? 5 : 1)}">
+                        <div class="chart-col" th:each="p, st : ${occupancyByDay}" th:title="${p.label} + ': ' + ${p.percent} + '%'">
+                            <div class="chart-value" th:if="${days <= 7}" th:text="${p.percent} + '%'">50%</div>
+                            <div class="chart-bar bar-occ" th:style="'height:' + ${p.percent} + '%'"></div>
+                            <div class="chart-label" th:text="${st.index % step == 0 or st.last} ? ${p.label} : ''">01/01</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

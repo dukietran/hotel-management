@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Đánh giá của khách')}"></head>
+<body class="staff-page">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="container-fluid">
+    <div class="row">
+        <aside th:replace="~{fragments/layout :: sidebar('reviews')}"></aside>
+        <main class="col-lg-10 col-md-9 py-4 px-lg-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                <h1 class="h3 mb-0">Đánh giá của khách</h1>
+                <div class="text-muted">Điểm trung bình: <strong th:text="${@fmt.averageRating(reviews)}">4,5/5</strong>
+                    · <span th:text="${reviews.size()} + ' đánh giá'">0 đánh giá</span></div>
+            </div>
+            <div th:replace="~{fragments/layout :: flash}"></div>
+            <p class="small text-muted">Đánh giá bị ẩn sẽ không hiển thị ở trang chủ và trang loại phòng (ví dụ: nội dung quảng cáo, ngôn từ không phù hợp).</p>
+            <div class="card border-0 shadow-sm">
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead class="table-light"><tr><th>Ngày</th><th>Khách hàng</th><th>Đơn</th><th>Loại phòng</th><th>Điểm</th><th>Nhận xét</th><th>Trạng thái</th><th></th></tr></thead>
+                        <tbody>
+                        <tr th:if="${reviews.isEmpty()}"><td colspan="8" class="text-center text-muted py-4">Chưa có đánh giá.</td></tr>
+                        <tr th:each="r : ${reviews}" th:classappend="${r.hidden} ? 'table-secondary'">
+                            <td class="small text-nowrap" th:text="${@fmt.date(r.createdAt.toLocalDate())}">01/01/2026</td>
+                            <td th:text="${r.booking.customer.fullName}">Khách</td>
+                            <td><a th:href="@{/staff/bookings/{id}(id=${r.booking.id})}" th:text="'#' + ${r.booking.id}">#1</a></td>
+                            <td th:text="${r.booking.bookingRooms[0].room.roomType.name}">Deluxe</td>
+                            <td class="stars text-nowrap" th:text="${@fmt.stars(r.rating)}">★★★★★</td>
+                            <td style="max-width: 380px" th:text="${r.comment ?: '(không có nhận xét)'}">Nhận xét</td>
+                            <td><span class="badge" th:classappend="${r.hidden} ? 'text-bg-secondary' : 'text-bg-success'" th:text="${r.hidden} ? 'Đã ẩn' : 'Hiển thị'">Hiển thị</span></td>
+                            <td class="text-end">
+                                <form th:unless="${r.hidden}" th:action="@{/admin/reviews/{id}/hide(id=${r.id})}" method="post">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Ẩn</button>
+                                </form>
+                                <form th:if="${r.hidden}" th:action="@{/admin/reviews/{id}/show(id=${r.id})}" method="post">
+                                    <button type="submit" class="btn btn-sm btn-outline-success">Hiện lại</button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

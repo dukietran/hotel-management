@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Khách hàng')}"></head>
+<body class="staff-page">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="container-fluid">
+    <div class="row">
+        <aside th:replace="~{fragments/layout :: sidebar('customers')}"></aside>
+        <main class="col-lg-10 col-md-9 py-4 px-lg-4">
+            <h1 class="h3 mb-3">Khách hàng</h1>
+            <div th:replace="~{fragments/layout :: flash}"></div>
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-body">
+                    <form th:action="@{/staff/customers}" method="get" class="row g-2">
+                        <div class="col-md-8">
+                            <input type="search" class="form-control" name="q" th:value="${q}" placeholder="Tìm theo họ tên, số điện thoại, email, CCCD">
+                        </div>
+                        <div class="col-md-2 d-grid"><button type="submit" class="btn btn-primary">Tìm</button></div>
+                        <div class="col-md-2 d-grid"><a class="btn btn-light" th:href="@{/staff/customers}">Tất cả</a></div>
+                    </form>
+                </div>
+            </div>
+            <div class="card border-0 shadow-sm">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                        <tr><th>Họ tên</th><th>Điện thoại</th><th>Email</th><th>CCCD / hộ chiếu</th><th>Tài khoản</th>
+                            <th class="text-center">Số đơn</th><th></th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${customers.isEmpty()}"><td colspan="7" class="text-center text-muted py-4">Không tìm thấy khách hàng.</td></tr>
+                        <tr th:each="c : ${customers}">
+                            <td class="fw-semibold" th:text="${c.fullName}">Khách</td>
+                            <td th:text="${c.phone}">0912…</td>
+                            <td th:text="${c.email ?: '—'}">—</td>
+                            <td th:text="${c.idCardNo ?: '—'}">—</td>
+                            <td>
+                                <span th:if="${c.hasAccount()}" th:text="${c.username}">khach01</span>
+                                <span th:unless="${c.hasAccount()}" class="text-muted small">Khách vãng lai</span>
+                                <span class="badge text-bg-danger" th:if="${c.hasAccount() and !c.active}">Đã khóa</span>
+                            </td>
+                            <td class="text-center" th:text="${c.bookings.size()}">0</td>
+                            <td class="text-end"><a class="btn btn-sm btn-outline-primary" th:href="@{/staff/customers/{id}(id=${c.id})}">Hồ sơ</a></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

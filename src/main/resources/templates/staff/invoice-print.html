@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('In hóa đơn HĐ' + ${invoice.id})}"></head>
+<body class="print-page" th:with="b=${invoice.booking}">
+<div class="no-print text-center py-3 bg-light border-bottom">
+    <button type="button" class="btn btn-primary" onclick="window.print()">In hóa đơn</button>
+    <a class="btn btn-light" th:href="@{/staff/invoices/{id}(id=${invoice.id})}">Quay lại</a>
+</div>
+
+<div class="invoice-paper">
+    <div class="d-flex justify-content-between align-items-start border-bottom pb-3 mb-3">
+        <div class="d-flex gap-3 align-items-center">
+            <img th:src="@{/images/logo.svg}" src="/images/logo.svg" alt="" width="56" height="56">
+            <div>
+                <div class="fs-4 fw-bold">THANH BÌNH HOTEL</div>
+                <div class="small">Số 1 Đường Thanh Bình, Hà Đông, Hà Nội</div>
+                <div class="small">Hotline: 1900 6868 · MST: 0101234567</div>
+            </div>
+        </div>
+        <div class="text-end">
+            <div class="fs-5 fw-bold">HÓA ĐƠN THANH TOÁN</div>
+            <div>Số: <strong th:text="'HĐ' + ${invoice.id}">HĐ1</strong></div>
+            <div class="small" th:text="'Ngày lập: ' + ${@fmt.dateTime(invoice.issuedAt)}">Ngày lập</div>
+        </div>
+    </div>
+
+    <div class="row mb-3">
+        <div class="col-7">
+            <div><span class="text-muted">Khách hàng:</span> <strong th:text="${b.customer.fullName}">Khách</strong></div>
+            <div><span class="text-muted">Điện thoại:</span> <span th:text="${b.customer.phone}">0912…</span></div>
+            <div><span class="text-muted">CCCD/Hộ chiếu:</span> <span th:text="${b.customer.idCardNo ?: '—'}">—</span></div>
+        </div>
+        <div class="col-5">
+            <div><span class="text-muted">Mã đặt phòng:</span> <strong th:text="'#' + ${b.id}">#1</strong></div>
+            <div><span class="text-muted">Nhận phòng:</span> <span th:text="${@fmt.date(b.checkInDate)}">01/01</span></div>
+            <div><span class="text-muted">Trả phòng:</span> <span th:text="${@fmt.date(b.checkOutDate)}">02/01</span></div>
+        </div>
+    </div>
+
+    <table class="table table-bordered table-sm">
+        <thead><tr><th style="width: 40px">STT</th><th>Nội dung</th><th class="text-end">Số lượng</th><th class="text-end">Đơn giá</th><th class="text-end">Thành tiền</th></tr></thead>
+        <tbody>
+        <tr th:each="br, st : ${b.bookingRooms}">
+            <td class="text-center" th:text="${st.count}">1</td>
+            <td th:text="'Tiền phòng ' + ${br.room.roomNumber} + ' – ' + ${br.room.roomType.name}">Tiền phòng</td>
+            <td class="text-end" th:text="${b.nights} + ' đêm'">1 đêm</td>
+            <td class="text-end" th:text="${@fmt.money(br.pricePerNight)}">0</td>
+            <td class="text-end" th:text="${@fmt.money(br.subtotal(b.nights))}">0</td>
+        </tr>
+        <tr th:each="u, st : ${b.serviceUsages}">
+            <td class="text-center" th:text="${b.bookingRooms.size() + st.count}">2</td>
+            <td th:text="${u.service.name}">Dịch vụ</td>
+            <td class="text-end" th:text="${u.quantity} + ' ' + ${u.service.unit}">1</td>
+            <td class="text-end" th:text="${@fmt.money(u.unitPrice)}">0</td>
+            <td class="text-end" th:text="${@fmt.money(u.subtotal())}">0</td>
+        </tr>
+        </tbody>
+        <tfoot>
+        <tr><td colspan="4" class="text-end">Cộng tiền phòng</td><td class="text-end" th:text="${@fmt.money(invoice.roomTotal)}">0</td></tr>
+        <tr><td colspan="4" class="text-end">Cộng dịch vụ</td><td class="text-end" th:text="${@fmt.money(invoice.serviceTotal)}">0</td></tr>
+        <tr><td colspan="4" class="text-end">Khuyến mãi <span th:if="${b.promotion != null}" th:text="'(' + ${b.promotion.code} + ')'"></span></td>
+            <td class="text-end" th:text="'− ' + ${@fmt.money(invoice.discountAmount)}">0</td></tr>
+        <tr class="fw-bold"><td colspan="4" class="text-end">TỔNG CỘNG</td><td class="text-end" th:text="${@fmt.money(invoice.totalAmount)}">0</td></tr>
+        <tr><td colspan="4" class="text-end">Đã thanh toán</td><td class="text-end" th:text="${@fmt.money(invoice.paidAmount)}">0</td></tr>
+        <tr><td colspan="4" class="text-end">Còn phải thu</td><td class="text-end" th:text="${@fmt.money(invoice.remainingAmount)}">0</td></tr>
+        </tfoot>
+    </table>
+
+    <div class="mb-4" th:unless="${invoice.payments.isEmpty()}">
+        <div class="fw-semibold mb-1">Chi tiết thanh toán</div>
+        <div class="small" th:each="p : ${invoice.payments}"
+             th:text="'• ' + ${@fmt.dateTime(p.paidAt)} + ' – ' + ${p.method.label} + ': ' + ${@fmt.money(p.amount)} + ' (' + ${p.detail} + ')'">• thanh toán</div>
+    </div>
+
+    <div class="row text-center mt-5">
+        <div class="col-6"><div class="fw-semibold">Khách hàng</div><div class="small text-muted">(Ký, ghi rõ họ tên)</div>
+            <div class="signature-space"></div><div th:text="${b.customer.fullName}">Khách</div></div>
+        <div class="col-6"><div class="fw-semibold">Nhân viên lập hóa đơn</div><div class="small text-muted">(Ký, ghi rõ họ tên)</div>
+            <div class="signature-space"></div><div th:text="${invoice.issuedBy != null ? invoice.issuedBy.fullName : ''}">Lễ tân</div></div>
+    </div>
+    <p class="text-center small text-muted mt-5 mb-0">Cảm ơn quý khách đã lựa chọn Thanh Bình Hotel. Hẹn gặp lại!</p>
+</div>
+</body>
+</html>

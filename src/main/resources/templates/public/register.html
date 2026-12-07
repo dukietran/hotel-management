@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Đăng ký tài khoản')}"></head>
+<body class="auth-page">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-xl-7">
+            <div class="card shadow border-0">
+                <div class="card-body p-4 p-lg-5">
+                    <h1 class="h3 mb-1">Đăng ký tài khoản khách hàng</h1>
+                    <p class="text-muted mb-4">Có tài khoản để đặt phòng trực tuyến, theo dõi đơn và đánh giá sau khi lưu trú.</p>
+
+                    <div th:replace="~{fragments/layout :: flash}"></div>
+                    <form th:action="@{/register}" th:object="${form}" method="post" class="row g-3" novalidate>
+                        <div class="col-12" th:if="${#fields.hasErrors('*')}">
+                            <div class="alert alert-danger mb-0">Thông tin chưa hợp lệ, hãy kiểm tra các ô được đánh dấu đỏ.</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="username">Tên đăng nhập *</label>
+                            <input type="text" class="form-control" th:field="*{username}" th:errorclass="is-invalid"
+                                   autocomplete="username" placeholder="vd: nguyenvana">
+                            <div class="invalid-feedback" th:errors="*{username}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="fullName">Họ và tên *</label>
+                            <input type="text" class="form-control" th:field="*{fullName}" th:errorclass="is-invalid">
+                            <div class="invalid-feedback" th:errors="*{fullName}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="password">Mật khẩu *</label>
+                            <input type="password" class="form-control" th:field="*{password}" th:errorclass="is-invalid"
+                                   autocomplete="new-password">
+                            <div class="invalid-feedback" th:errors="*{password}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="confirmPassword">Nhập lại mật khẩu *</label>
+                            <input type="password" class="form-control" th:field="*{confirmPassword}" th:errorclass="is-invalid"
+                                   autocomplete="new-password">
+                            <div class="invalid-feedback" th:errors="*{confirmPassword}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="email">Email *</label>
+                            <input type="email" class="form-control" th:field="*{email}" th:errorclass="is-invalid">
+                            <div class="invalid-feedback" th:errors="*{email}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="phone">Số điện thoại *</label>
+                            <input type="tel" class="form-control" th:field="*{phone}" th:errorclass="is-invalid" placeholder="0912345678">
+                            <div class="invalid-feedback" th:errors="*{phone}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="idCardNo">Số CCCD / hộ chiếu</label>
+                            <input type="text" class="form-control" th:field="*{idCardNo}" th:errorclass="is-invalid">
+                            <div class="form-text">Có thể bổ sung khi nhận phòng.</div>
+                        </div>
+                        <div class="col-12 d-flex justify-content-between align-items-center mt-4">
+                            <span>Đã có tài khoản? <a th:href="@{/login}">Đăng nhập</a></span>
+                            <button type="submit" class="btn btn-primary btn-lg px-4">Đăng ký</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

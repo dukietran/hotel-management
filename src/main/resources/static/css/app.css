@@ -1,0 +1,128 @@
+/* ===== Thanh Bình Hotel – giao diện bổ sung cho Bootstrap 5 ===== */
+:root {
+    --brand: #0f4c5c;
+    --brand-2: #1b7486;
+    --accent: #f2a541;
+    --ink: #1f2933;
+    --muted: #6b7785;
+    --surface: #f4f7f8;
+}
+
+body {
+    background: var(--surface);
+    color: var(--ink);
+    font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+.bg-brand { background: linear-gradient(90deg, var(--brand), var(--brand-2)); }
+.text-brand { color: var(--brand); }
+.btn-primary { --bs-btn-bg: var(--brand-2); --bs-btn-border-color: var(--brand-2); --bs-btn-hover-bg: var(--brand); --bs-btn-hover-border-color: var(--brand); --bs-btn-active-bg: var(--brand); --bs-btn-disabled-bg: #7aa7b1; --bs-btn-disabled-border-color: #7aa7b1; }
+.btn-outline-primary { --bs-btn-color: var(--brand-2); --bs-btn-border-color: var(--brand-2); --bs-btn-hover-bg: var(--brand-2); --bs-btn-hover-border-color: var(--brand-2); --bs-btn-active-bg: var(--brand); --bs-btn-active-border-color: var(--brand); }
+.text-primary { color: var(--brand-2) !important; }
+a { color: var(--brand-2); }
+.card { border-radius: .9rem; }
+.table > :not(caption) > * > * { padding-top: .65rem; padding-bottom: .65rem; }
+
+/* biểu tượng SVG dạng sprite */
+.ico { width: 1.05em; height: 1.05em; vertical-align: -.15em; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.avatar { display: inline-flex; align-items: center; justify-content: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--accent); color: #2b1d00; font-weight: 700; font-size: .85rem; }
+.avatar-lg { width: 3.2rem; height: 3.2rem; font-size: 1.4rem; }
+
+/* ===== trang công khai ===== */
+.hero {
+    background:
+        radial-gradient(circle at 85% 20%, rgba(242, 165, 65, .35), transparent 40%),
+        radial-gradient(circle at 10% 90%, rgba(255, 255, 255, .12), transparent 35%),
+        linear-gradient(135deg, #0b3a46 0%, var(--brand) 45%, var(--brand-2) 100%);
+}
+.search-card { border-radius: 1.2rem; }
+.room-card img { height: 190px; object-fit: cover; border-top-left-radius: .9rem; border-top-right-radius: .9rem; }
+.room-card { transition: transform .15s ease, box-shadow .15s ease; }
+.room-card:hover { transform: translateY(-3px); box-shadow: 0 .75rem 1.5rem rgba(15, 76, 92, .15) !important; }
+.price { font-weight: 700; color: var(--brand); font-size: 1.15rem; }
+.amenity-chip { background: #e7f1f3; color: var(--brand); font-weight: 500; }
+.amenity-pill { display: inline-flex; align-items: center; gap: .45rem; background: #fff; border: 1px solid #dfe8ea; border-radius: 2rem; padding: .45rem .9rem; }
+.amenity-pill .ico { color: #2e9d6a; }
+.stars { color: #f5b301; letter-spacing: .1em; }
+.detail-image { max-height: 420px; object-fit: cover; }
+.empty-state { background: #fff; border: 2px dashed #d5e1e4; border-radius: 1rem; padding: 2.5rem; text-align: center; }
+
+.room-option { cursor: pointer; transition: box-shadow .15s ease, outline-color .15s ease; outline: 2px solid transparent; }
+.room-option:hover { box-shadow: 0 .5rem 1rem rgba(15, 76, 92, .12) !important; }
+.room-option.selected { outline-color: var(--brand-2); }
+.room-thumb { width: 100%; height: 100%; min-height: 120px; object-fit: cover; border-top-left-radius: .9rem; border-bottom-left-radius: .9rem; }
+.picker-bar { position: sticky; bottom: 0; margin-top: 1.5rem; padding: .9rem 0; background: var(--brand); color: #fff; border-radius: .9rem; z-index: 10; }
+
+.rating-input { display: inline-flex; flex-direction: row-reverse; }
+.rating-input input { display: none; }
+.rating-input label { font-size: 2rem; color: #d7dde0; cursor: pointer; padding: 0 .1rem; line-height: 1; }
+.rating-input input:checked ~ label,
+.rating-input label:hover,
+.rating-input label:hover ~ label { color: #f5b301; }
+
+.auth-page main { min-height: calc(100vh - 260px); }
+.demo-accounts { background: #fffaf0; }
+
+.site-footer { background: #0b2f38; color: #c9d6da; }
+.site-footer strong { color: #fff; }
+
+/* ===== khu vực nhân viên ===== */
+.staff-page { background: #eef3f5; }
+.sidebar { background: #fff; border-right: 1px solid #dde6e9; min-height: calc(100vh - 56px); position: sticky; top: 56px; align-self: flex-start; }
+.sidebar-title { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: .5rem .75rem .25rem; }
+.sidebar-link { display: flex; align-items: center; gap: .6rem; padding: .5rem .75rem; margin: .1rem 0; border-radius: .6rem; color: var(--ink); text-decoration: none; font-size: .95rem; }
+.sidebar-link:hover { background: #eef5f7; color: var(--brand); }
+.sidebar-link.active { background: var(--brand-2); color: #fff; }
+@media (max-width: 767.98px) { .sidebar { min-height: auto; position: static; border-right: 0; border-bottom: 1px solid #dde6e9; } }
+
+.kpi { background: #fff; border-radius: .9rem; padding: 1rem 1.1rem; height: 100%; box-shadow: 0 .125rem .25rem rgba(0, 0, 0, .05); border-left: 4px solid var(--brand-2); }
+.kpi-warning { border-left-color: #f0ad4e; }
+.kpi-success { border-left-color: #2e9d6a; }
+.kpi-label { color: var(--muted); font-size: .82rem; }
+.kpi-value { font-size: 1.7rem; font-weight: 700; color: var(--ink); white-space: nowrap; }
+
+/* trạng thái phòng */
+.status-chip { display: inline-flex; gap: .4rem; align-items: center; padding: .3rem .75rem; border-radius: 2rem; font-size: .88rem; border: 1px solid transparent; }
+.st-AVAILABLE { background: #e3f6ec; border-color: #9fdcbc; color: #145c39; }
+.st-OCCUPIED { background: #fde8e8; border-color: #f2a9a9; color: #8a1f1f; }
+.st-CLEANING { background: #fff4dc; border-color: #f4cf7a; color: #7a5300; }
+.st-MAINTENANCE { background: #eceff1; border-color: #c3ccd1; color: #45535b; }
+.st-BOOKED { background: #e5eefc; border-color: #a9c3f1; color: #1d4380; }
+.st-FREE { background: #fff; border-color: #dde6e9; color: var(--ink); }
+
+.room-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: .8rem; }
+.room-tile { border-radius: .9rem; padding: .8rem .9rem; border: 1px solid; min-height: 150px; display: flex; flex-direction: column; gap: .2rem; }
+.room-no { font-size: 1.5rem; font-weight: 800; line-height: 1; }
+.room-booking { margin-top: auto; font-size: .9rem; }
+.room-booking a { color: inherit; }
+.room-actions { display: flex; gap: .4rem; margin-top: .4rem; }
+.room-pick { line-height: 1.35; }
+
+/* biểu đồ cột thuần CSS */
+.chart { display: flex; align-items: flex-end; gap: 3px; height: 240px; padding-top: 1.4rem; border-bottom: 1px solid #dde6e9; }
+.chart-col { flex: 1 1 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; min-width: 0; position: relative; }
+.chart-bar { width: 100%; max-width: 46px; background: linear-gradient(180deg, var(--brand-2), var(--brand)); border-radius: 4px 4px 0 0; min-height: 1px; transition: opacity .15s; }
+.chart-col:hover .chart-bar { opacity: .75; }
+.chart-bar.bar-alt { background: linear-gradient(180deg, #f6c177, var(--accent)); }
+.chart-bar.bar-occ { background: linear-gradient(180deg, #7fc8a9, #2e9d6a); }
+.chart-value { font-size: .68rem; color: var(--muted); white-space: nowrap; margin-bottom: 2px; }
+.chart-label { position: absolute; bottom: -1.35rem; font-size: .68rem; color: var(--muted); white-space: nowrap; }
+.chart + * { margin-top: 1.6rem; }
+.chart { margin-bottom: 1.6rem; }
+
+.admin-thumb { width: 96px; height: 64px; object-fit: cover; }
+.admin-thumb-lg { width: 220px; height: 130px; object-fit: cover; border: 1px solid #dde6e9; }
+
+/* ===== lỗi ===== */
+.error-code { font-size: 5rem; font-weight: 800; color: var(--brand-2); line-height: 1; margin-bottom: 1rem; }
+
+/* ===== in hóa đơn ===== */
+.print-page { background: #e9eef0; }
+.invoice-paper { background: #fff; max-width: 820px; margin: 1.5rem auto; padding: 2.5rem; box-shadow: 0 .5rem 1.5rem rgba(0, 0, 0, .08); }
+.signature-space { height: 70px; }
+@media print {
+    .no-print { display: none !important; }
+    .print-page { background: #fff; }
+    .invoice-paper { box-shadow: none; margin: 0; padding: 0; max-width: none; }
+}

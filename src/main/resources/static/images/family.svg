@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdf1e4"/><stop offset="1" stop-color="#f7e0c6"/></linearGradient>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd3f4"/><stop offset="1" stop-color="#d9f1ff"/></linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#wall)"/>
+  <rect y="360" width="800" height="140" fill="#c49a6c"/>
+  <rect y="352" width="800" height="10" fill="#00000018"/>
+  <rect x="520" y="70" width="200" height="170" rx="6" fill="url(#sky)" stroke="#ffffff" stroke-width="10"/>
+  <line x1="620" y1="70" x2="620" y2="240" stroke="#fff" stroke-width="8"/>
+  <line x1="520" y1="155" x2="720" y2="155" stroke="#fff" stroke-width="8"/>
+  <circle cx="675" cy="115" r="18" fill="#ffe08a"/>
+  <path d="M520 215 Q570 185 620 205 T720 195 V240 H520z" fill="#7cc4a4"/>
+  <rect x="140" y="80" width="150" height="95" rx="4" fill="#ffffff" stroke="#d0662b" stroke-width="6"/>
+  <path d="M152 163 L195 118 L225 145 L250 125 L278 163z" fill="#d0662b" opacity=".8"/>
+  <rect x="60" y="215" width="220" height="150" rx="14" fill="#6b4f3a"/>
+  <rect x="72" y="290" width="196" height="70" rx="10" fill="#ffffff"/>
+  <rect x="72" y="300" width="196" height="62" rx="10" fill="#f08a4b"/>
+  <rect x="82" y="265" width="82" height="38" rx="12" fill="#f7f7f2"/>
+  <rect x="176" y="265" width="82" height="38" rx="12" fill="#f7f7f2"/>
+  <rect x="66" y="358" width="14" height="22" fill="#4a3627"/><rect x="260" y="358" width="14" height="22" fill="#4a3627"/>
+  <rect x="300" y="215" width="220" height="150" rx="14" fill="#6b4f3a"/>
+  <rect x="312" y="290" width="196" height="70" rx="10" fill="#ffffff"/>
+  <rect x="312" y="300" width="196" height="62" rx="10" fill="#f08a4b"/>
+  <rect x="322" y="265" width="82" height="38" rx="12" fill="#f7f7f2"/>
+  <rect x="416" y="265" width="82" height="38" rx="12" fill="#f7f7f2"/>
+  <rect x="306" y="358" width="14" height="22" fill="#4a3627"/><rect x="500" y="358" width="14" height="22" fill="#4a3627"/>
+  <rect x="538" y="300" width="70" height="62" rx="6" fill="#8a6a50"/>
+  <rect x="569" y="250" width="8" height="50" fill="#555"/>
+  <path d="M550 250 L596 250 L586 218 L560 218z" fill="#d0662b"/>
+  <circle cx="573" cy="252" r="30" fill="#fff4c2" opacity=".25"/>
+  <rect x="590" y="395" width="150" height="60" rx="28" fill="#ffffff" stroke="#cfd8dc" stroke-width="4"/>
+  <rect x="604" y="405" width="122" height="24" rx="12" fill="#bfe6f5"/>
+  <rect x="40" y="320" width="44" height="44" rx="6" fill="#c97b4a"/>
+  <path d="M62 322 C40 290 45 260 60 250 C66 270 70 290 62 322z" fill="#3f9b6b"/>
+  <path d="M62 322 C80 292 88 270 82 252 C70 268 64 290 62 322z" fill="#58b383"/>
+  <rect x="0" y="440" width="800" height="60" fill="#00000010"/>
+  <text x="30" y="482" font-family="Segoe UI, Arial, sans-serif" font-size="30" font-weight="700" fill="#ffffff" opacity=".9">Family</text>
+</svg>

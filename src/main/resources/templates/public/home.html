@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Trang chủ')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<!-- Ảnh bìa + form tìm phòng -->
+<section class="hero">
+    <div class="container py-5">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-6 text-white">
+                <span class="badge rounded-pill text-bg-warning mb-3">Khách sạn 3 sao · Trung tâm Hà Đông</span>
+                <h1 class="display-5 fw-bold">Nghỉ ngơi thảnh thơi tại Thanh Bình Hotel</h1>
+                <p class="lead opacity-75">Đặt phòng trực tuyến trong 1 phút, xác nhận nhanh, thanh toán linh hoạt
+                    bằng tiền mặt, thẻ hoặc chuyển khoản.</p>
+                <div class="d-flex gap-4 mt-4 small">
+                    <div><div class="fs-3 fw-bold" th:text="${roomTypes.size()}">4</div>loại phòng</div>
+                    <div><div class="fs-3 fw-bold" th:text="${amenities.size()}">7</div>tiện nghi</div>
+                    <div><div class="fs-3 fw-bold">24/7</div>lễ tân hỗ trợ</div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="card search-card shadow-lg border-0">
+                    <div class="card-body p-4">
+                        <h2 class="h5 mb-3">Tìm phòng trống</h2>
+                        <form th:action="@{/rooms/search}" method="get" class="row g-3">
+                            <div class="col-sm-6">
+                                <label class="form-label" for="checkIn">Ngày nhận phòng</label>
+                                <input type="date" class="form-control" id="checkIn" name="checkIn"
+                                       th:value="${checkIn}" th:min="${checkIn}" required>
+                            </div>
+                            <div class="col-sm-6">
+                                <label class="form-label" for="checkOut">Ngày trả phòng</label>
+                                <input type="date" class="form-control" id="checkOut" name="checkOut"
+                                       th:value="${checkOut}" th:min="${checkOut}" required>
+                            </div>
+                            <div class="col-sm-6">
+                                <label class="form-label" for="guests">Số khách</label>
+                                <input type="number" class="form-control" id="guests" name="guests" value="2" min="1" max="20">
+                            </div>
+                            <div class="col-sm-6">
+                                <label class="form-label" for="roomTypeId">Loại phòng</label>
+                                <select class="form-select" id="roomTypeId" name="roomTypeId">
+                                    <option value="">Tất cả</option>
+                                    <option th:each="t : ${roomTypes}" th:value="${t.id}" th:text="${t.name}">Standard</option>
+                                </select>
+                            </div>
+                            <div class="col-12 d-grid">
+                                <button type="submit" class="btn btn-primary btn-lg">Tìm phòng</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<main class="container py-5">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div th:if="${param.logout}" class="alert alert-info">Bạn đã đăng xuất.</div>
+
+    <!-- Các loại phòng -->
+    <section id="room-types" class="mb-5">
+        <div class="d-flex justify-content-between align-items-end mb-3">
+            <div>
+                <h2 class="h3 mb-1">Các loại phòng</h2>
+                <p class="text-muted mb-0">Giá đã gồm thuế, phí dịch vụ và Wi-Fi.</p>
+            </div>
+            <a class="btn btn-outline-primary" th:href="@{/rooms/search}">Xem phòng trống</a>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-6 col-xl-3" th:each="t : ${roomTypes}">
+                <div class="card room-card h-100 shadow-sm border-0">
+                    <img th:src="@{${@fmt.roomImage(t)}}" class="card-img-top" th:alt="${t.name}" alt="">
+                    <div class="card-body d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <h3 class="h5 card-title mb-1" th:text="${t.name}">Standard</h3>
+                            <span class="badge text-bg-light" th:text="${t.capacity} + ' khách'">2 khách</span>
+                        </div>
+                        <p class="card-text small text-muted flex-grow-1" th:text="${t.description}">Mô tả</p>
+                        <div class="mb-3">
+                            <span class="badge rounded-pill amenity-chip me-1 mb-1"
+                                  th:each="a, st : ${t.amenities}" th:if="${st.index < 4}" th:text="${a.name}">Wi-Fi</span>
+                            <span class="badge rounded-pill amenity-chip mb-1" th:if="${t.amenities.size() > 4}"
+                                  th:text="'+' + ${t.amenities.size() - 4}">+2</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div><span class="price" th:text="${@fmt.money(t.basePrice)}">800.000 đ</span>
+                                <span class="small text-muted">/ đêm</span></div>
+                            <a class="btn btn-sm btn-primary" th:href="@{/room-types/{id}(id=${t.id})}">Chi tiết</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Tiện nghi -->
+    <section class="mb-5">
+        <h2 class="h3 mb-3">Tiện nghi tại khách sạn</h2>
+        <div class="d-flex flex-wrap gap-2">
+            <span class="amenity-pill" th:each="a : ${amenities}">
+                <svg class="ico"><use th:href="@{/images/icons.svg#check}"></use></svg>
+                <span th:text="${a.name}">Wi-Fi</span>
+            </span>
+        </div>
+    </section>
+
+    <!-- Đánh giá -->
+    <section>
+        <h2 class="h3 mb-3">Khách hàng nói gì về chúng tôi</h2>
+        <p class="text-muted" th:if="${reviews.isEmpty()}">Chưa có đánh giá nào.</p>
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-4" th:each="r : ${reviews}">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body">
+                        <div class="stars mb-2" th:text="${@fmt.stars(r.rating)}">★★★★★</div>
+                        <p class="mb-3" th:text="${r.comment != null ? r.comment : '(Không có nhận xét)'}">Nhận xét</p>
+                        <div class="small text-muted">
+                            <strong th:text="${r.booking.customer.fullName}">Khách</strong>
+                            · <span th:text="${r.booking.bookingRooms[0].room.roomType.name}">Deluxe</span>
+                            · <span th:text="${@fmt.date(r.booking.checkOutDate)}">01/01/2026</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

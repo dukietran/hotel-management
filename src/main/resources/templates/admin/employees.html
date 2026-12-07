@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Nhân viên')}"></head>
+<body class="staff-page">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="container-fluid">
+    <div class="row">
+        <aside th:replace="~{fragments/layout :: sidebar('employees')}"></aside>
+        <main class="col-lg-10 col-md-9 py-4 px-lg-4">
+            <h1 class="h3 mb-3">Nhân viên</h1>
+            <div th:replace="~{fragments/layout :: flash}"></div>
+            <div class="row g-4">
+                <div class="col-xl-4">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body">
+                            <h2 class="h5">Tạo tài khoản nhân viên</h2>
+                            <form th:action="@{/admin/employees}" th:object="${form}" method="post" class="row g-3">
+                                <div class="col-6">
+                                    <label class="form-label" for="role">Vai trò *</label>
+                                    <select class="form-select" th:field="*{role}">
+                                        <option th:each="r : ${roles}" th:value="${r.name()}" th:text="${r.label}">Lễ tân</option>
+                                    </select>
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label" for="employeeCode">Mã nhân viên *</label>
+                                    <input type="text" class="form-control text-uppercase" th:field="*{employeeCode}" required maxlength="20" placeholder="NV004">
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label" for="fullName">Họ tên *</label>
+                                    <input type="text" class="form-control" th:field="*{fullName}" required>
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label" for="phone">Điện thoại *</label>
+                                    <input type="tel" class="form-control" th:field="*{phone}" required>
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label" for="hireDate">Ngày vào làm</label>
+                                    <input type="date" class="form-control" th:field="*{hireDate}">
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label" for="email">Email</label>
+                                    <input type="email" class="form-control" th:field="*{email}">
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label" for="username">Tên đăng nhập *</label>
+                                    <input type="text" class="form-control" th:field="*{username}" required autocomplete="off">
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label" for="password">Mật khẩu *</label>
+                                    <input type="password" class="form-control" th:field="*{password}" required minlength="6" autocomplete="new-password">
+                                </div>
+                                <div class="col-12 text-end">
+                                    <button type="submit" class="btn btn-primary">Tạo tài khoản</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-8">
+                    <div class="card border-0 shadow-sm">
+                        <div class="table-responsive">
+                            <table class="table align-middle mb-0">
+                                <thead class="table-light"><tr><th>Mã</th><th>Họ tên</th><th>Vai trò</th><th>Tài khoản</th><th>Liên hệ</th><th>Trạng thái</th><th style="min-width: 260px"></th></tr></thead>
+                                <tbody>
+                                <tr th:each="e : ${employees}">
+                                    <td class="font-monospace" th:text="${e.employeeCode}">NV001</td>
+                                    <td><div class="fw-semibold" th:text="${e.fullName}">Nhân viên</div>
+                                        <div class="small text-muted" th:text="'Vào làm ' + ${@fmt.date(e.hireDate)}">Vào làm</div></td>
+                                    <td><span class="badge" th:classappend="${e.role.name() == 'MANAGER'} ? 'text-bg-dark' : 'text-bg-primary'" th:text="${e.role.label}">Lễ tân</span></td>
+                                    <td th:text="${e.username}">letan</td>
+                                    <td class="small"><div th:text="${e.phone}">09…</div><div class="text-muted" th:text="${e.email}">email</div></td>
+                                    <td><span class="badge" th:classappend="'text-bg-' + ${e.status.badge}" th:text="${e.status.label}">Hoạt động</span></td>
+                                    <td class="text-end">
+                                        <form class="d-inline-flex gap-1 mb-1" th:action="@{/admin/employees/{id}/password(id=${e.id})}" method="post">
+                                            <input type="password" class="form-control form-control-sm" name="newPassword" placeholder="Mật khẩu mới" minlength="6" required style="width: 130px">
+                                            <button type="submit" class="btn btn-sm btn-outline-secondary text-nowrap">Đặt lại</button>
+                                        </form>
+                                        <form class="d-inline" th:if="${e.active}" th:action="@{/admin/users/{id}/lock(id=${e.id})}" method="post"
+                                              th:data-confirm="'Khóa tài khoản ' + ${e.username} + '?'">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Khóa</button>
+                                        </form>
+                                        <form class="d-inline" th:unless="${e.active}" th:action="@{/admin/users/{id}/unlock(id=${e.id})}" method="post">
+                                            <button type="submit" class="btn btn-sm btn-outline-success">Mở khóa</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <p class="small text-muted mt-2">Tài khoản bị khóa không đăng nhập được. Quản lý không thể tự khóa tài khoản của chính mình.</p>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: confirmModal}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

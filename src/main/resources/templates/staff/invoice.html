@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Hóa đơn HĐ' + ${invoice.id})}"></head>
+<body class="staff-page">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="container-fluid">
+    <div class="row">
+        <aside th:replace="~{fragments/layout :: sidebar('invoices')}"></aside>
+        <main class="col-lg-10 col-md-9 py-4 px-lg-4" th:with="b=${invoice.booking}">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a th:href="@{/staff/invoices}">Hóa đơn</a></li>
+                    <li class="breadcrumb-item active" th:text="'HĐ' + ${invoice.id}">HĐ1</li>
+                </ol>
+            </nav>
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                <h1 class="h3 mb-0">Hóa đơn <span th:text="'HĐ' + ${invoice.id}">HĐ1</span>
+                    <span class="badge fs-6 align-middle" th:classappend="'text-bg-' + ${invoice.status.badge}" th:text="${invoice.status.label}">Chưa thanh toán</span></h1>
+                <div class="d-flex gap-2">
+                    <a class="btn btn-light" th:href="@{/staff/bookings/{id}(id=${b.id})}" th:text="'Đơn #' + ${b.id}">Đơn #1</a>
+                    <a class="btn btn-outline-primary" target="_blank" th:href="@{/staff/invoices/{id}/print(id=${invoice.id})}">In hóa đơn</a>
+                </div>
+            </div>
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <div class="row g-4">
+                <div class="col-xl-7">
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-body">
+                            <div class="row g-3 mb-2">
+                                <div class="col-sm-6"><div class="small text-muted">Khách hàng</div>
+                                    <div class="fw-semibold" th:text="${b.customer.fullName}">Khách</div>
+                                    <div class="small" th:text="${b.customer.phone}">0912…</div></div>
+                                <div class="col-sm-6"><div class="small text-muted">Lưu trú</div>
+                                    <div th:text="${@fmt.date(b.checkInDate)} + ' → ' + ${@fmt.date(b.checkOutDate)} + ' (' + ${b.nights} + ' đêm)'">01/01 → 02/01</div>
+                                    <div class="small" th:text="'Lập lúc ' + ${@fmt.dateTime(invoice.issuedAt)} + ' bởi ' + ${invoice.issuedBy != null ? invoice.issuedBy.fullName : '—'}">Lập lúc</div></div>
+                            </div>
+                            <table class="table table-sm align-middle mb-0">
+                                <thead class="table-light"><tr><th>Khoản mục</th><th class="text-end">SL</th><th class="text-end">Đơn giá</th><th class="text-end">Thành tiền</th></tr></thead>
+                                <tbody>
+                                <tr th:each="br : ${b.bookingRooms}">
+                                    <td th:text="'Phòng ' + ${br.room.roomNumber} + ' (' + ${br.room.roomType.name} + ')'">Phòng 101</td>
+                                    <td class="text-end" th:text="${b.nights} + ' đêm'">1 đêm</td>
+                                    <td class="text-end" th:text="${@fmt.money(br.pricePerNight)}">800.000 đ</td>
+                                    <td class="text-end" th:text="${@fmt.money(br.subtotal(b.nights))}">800.000 đ</td>
+                                </tr>
+                                <tr th:each="u : ${b.serviceUsages}">
+                                    <td th:text="${u.service.name}">Ăn sáng</td>
+                                    <td class="text-end" th:text="${u.quantity} + ' ' + ${u.service.unit}">2 suất</td>
+                                    <td class="text-end" th:text="${@fmt.money(u.unitPrice)}">150.000 đ</td>
+                                    <td class="text-end" th:text="${@fmt.money(u.subtotal())}">300.000 đ</td>
+                                </tr>
+                                </tbody>
+                                <tfoot>
+                                <tr><td colspan="3" class="text-end">Tiền phòng</td><td class="text-end" th:text="${@fmt.money(invoice.roomTotal)}">0</td></tr>
+                                <tr><td colspan="3" class="text-end">Dịch vụ</td><td class="text-end" th:text="${@fmt.money(invoice.serviceTotal)}">0</td></tr>
+                                <tr><td colspan="3" class="text-end">Khuyến mãi
+                                    <span class="small text-muted" th:if="${b.promotion != null}" th:text="'(' + ${b.promotion.code} + ' · ' + ${@fmt.discount(b.promotion)} + ')'"></span></td>
+                                    <td class="text-end text-success" th:text="'− ' + ${@fmt.money(invoice.discountAmount)}">0</td></tr>
+                                <tr class="fw-bold fs-5"><td colspan="3" class="text-end">Tổng cộng</td><td class="text-end text-primary" th:text="${@fmt.money(invoice.totalAmount)}">0</td></tr>
+                                <tr><td colspan="3" class="text-end">Đã thanh toán</td><td class="text-end" th:text="${@fmt.money(invoice.paidAmount)}">0</td></tr>
+                                <tr class="fw-semibold"><td colspan="3" class="text-end">Còn lại</td>
+                                    <td class="text-end" th:classappend="${invoice.fullyPaid} ? 'text-success' : 'text-danger'" th:text="${@fmt.money(invoice.remainingAmount)}">0</td></tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+
+                    <h2 class="h5">Lịch sử thanh toán</h2>
+                    <div class="card border-0 shadow-sm">
+                        <table class="table align-middle mb-0">
+                            <thead class="table-light"><tr><th>Thời gian</th><th>Hình thức</th><th>Chi tiết</th><th>Thu ngân</th><th class="text-end">Số tiền</th></tr></thead>
+                            <tbody>
+                            <tr th:if="${invoice.payments.isEmpty()}"><td colspan="5" class="text-muted">Chưa có lần thanh toán nào.</td></tr>
+                            <tr th:each="p : ${invoice.payments}">
+                                <td class="small text-nowrap" th:text="${@fmt.dateTime(p.paidAt)}">01/01 11:00</td>
+                                <td><span class="badge" th:classappend="'text-bg-' + ${p.method.badge}" th:text="${p.method.label}">Tiền mặt</span></td>
+                                <td class="small" th:text="${p.detail}">Chi tiết</td>
+                                <td class="small" th:text="${p.receivedBy != null ? p.receivedBy.fullName : '—'}">Lễ tân</td>
+                                <td class="text-end fw-semibold" th:text="${@fmt.money(p.amount)}">0</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Ghi nhận thanh toán: mỗi hình thức có dữ liệu riêng (đa hình Payment) -->
+                <div class="col-xl-5">
+                    <div class="card border-0 shadow-sm" th:unless="${invoice.fullyPaid}">
+                        <div class="card-body p-4">
+                            <h2 class="h5">Thu tiền</h2>
+                            <form th:action="@{/staff/invoices/{id}/payments(id=${invoice.id})}" th:object="${form}" method="post" id="paymentForm">
+                                <div class="btn-group w-100 mb-3" role="group">
+                                    <th:block th:each="m : ${methods}">
+                                        <input type="radio" class="btn-check" name="method" th:id="'m-' + ${m.name()}" th:value="${m.name()}"
+                                               th:checked="${m == form.method}">
+                                        <label class="btn btn-outline-primary" th:for="'m-' + ${m.name()}" th:text="${m.label}">Tiền mặt</label>
+                                    </th:block>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label" for="amount">Số tiền thanh toán (đ)</label>
+                                    <input type="number" class="form-control form-control-lg" id="amount" name="amount" min="1" step="1"
+                                           th:value="${@fmt.plain(form.amount)}" th:max="${@fmt.plain(invoice.remainingAmount)}" required>
+                                    <div class="form-text">Có thể thu nhiều lần (ví dụ đặt cọc trước, phần còn lại chuyển khoản).</div>
+                                </div>
+                                <div class="pay-fields" data-method="CASH">
+                                    <label class="form-label" for="cashReceived">Tiền khách đưa (đ)</label>
+                                    <input type="number" class="form-control" id="cashReceived" name="cashReceived" min="0" step="1000">
+                                    <div class="form-text">Tiền thối lại: <strong id="changeDue">0 đ</strong></div>
+                                </div>
+                                <div class="pay-fields row g-2" data-method="CARD" hidden>
+                                    <div class="col-6">
+                                        <label class="form-label" for="cardLast4">4 số cuối thẻ</label>
+                                        <input type="text" class="form-control" id="cardLast4" name="cardLast4" maxlength="4" pattern="\d{4}" placeholder="1234">
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label" for="approvalCode">Mã chuẩn chi (POS) *</label>
+                                        <input type="text" class="form-control" id="approvalCode" name="approvalCode" placeholder="AP123456">
+                                    </div>
+                                </div>
+                                <div class="pay-fields" data-method="TRANSFER" hidden>
+                                    <label class="form-label" for="transactionRef">Mã giao dịch chuyển khoản *</label>
+                                    <input type="text" class="form-control" id="transactionRef" name="transactionRef" placeholder="FT2611150001">
+                                </div>
+                                <div class="d-grid mt-4">
+                                    <button type="submit" class="btn btn-success btn-lg">Ghi nhận thanh toán</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="card border-0 shadow-sm text-center" th:if="${invoice.fullyPaid}">
+                        <div class="card-body p-4">
+                            <div class="display-6 text-success mb-2">✓</div>
+                            <h2 class="h5">Hóa đơn đã thanh toán đủ</h2>
+                            <a class="btn btn-outline-primary mt-2" target="_blank" th:href="@{/staff/invoices/{id}/print(id=${invoice.id})}">In hóa đơn</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

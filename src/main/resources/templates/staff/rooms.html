@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Sơ đồ phòng')}"></head>
+<body class="staff-page">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="container-fluid">
+    <div class="row">
+        <aside th:replace="~{fragments/layout :: sidebar('rooms')}"></aside>
+        <main class="col-lg-10 col-md-9 py-4 px-lg-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                <div>
+                    <h1 class="h3 mb-0">Sơ đồ phòng</h1>
+                    <div class="text-muted">Đơn đang giữ phòng trong đêm
+                        <strong th:text="${@fmt.weekday(date)} + ', ' + ${@fmt.date(date)}">01/01/2026</strong></div>
+                </div>
+                <form th:action="@{/staff/rooms}" method="get" class="d-flex gap-2 align-items-center">
+                    <a class="btn btn-light" th:href="@{/staff/rooms(date=${date.minusDays(1)})}" title="Ngày trước">‹</a>
+                    <input type="date" class="form-control" name="date" th:value="${date}" onchange="this.form.submit()">
+                    <a class="btn btn-light" th:href="@{/staff/rooms(date=${date.plusDays(1)})}" title="Ngày sau">›</a>
+                    <a class="btn btn-outline-primary" th:unless="${isToday}" th:href="@{/staff/rooms}">Hôm nay</a>
+                </form>
+            </div>
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                <span th:each="e : ${statusCounts}" class="status-chip" th:classappend="'st-' + ${e.key.name()}">
+                    <span th:text="${e.key.label}">Sẵn sàng</span> <strong th:text="${e.value}">0</strong>
+                </span>
+                <span class="status-chip st-BOOKED">Có đơn trong đêm đã chọn</span>
+            </div>
+            <div class="alert alert-info small py-2" th:unless="${isToday}">
+                Đang xem một ngày khác hôm nay: màu ô thể hiện phòng có đơn hay trống trong đêm đó;
+                trạng thái vật lý (đang dọn, bảo trì…) chỉ áp dụng cho hôm nay.
+            </div>
+
+            <div class="mb-4" th:each="floor : ${floors}">
+                <h2 class="h6 text-uppercase text-muted mb-2" th:text="'Tầng ' + ${floor.key}">Tầng 1</h2>
+                <div class="room-grid">
+                    <div th:each="room : ${floor.value}" th:with="b=${bookingByRoom.get(room.id)}"
+                         class="room-tile"
+                         th:classappend="${isToday} ? ('st-' + ${room.status.name()}) : (${b != null} ? 'st-BOOKED' : 'st-FREE')">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div class="room-no" th:text="${room.roomNumber}">101</div>
+                            <span class="badge text-bg-light" th:if="${isToday}" th:text="${room.status.label}">Sẵn sàng</span>
+                        </div>
+                        <div class="small" th:text="${room.roomType.name} + ' · ' + ${room.roomType.capacity} + ' khách'">Standard</div>
+                        <div class="room-booking" th:if="${b != null}">
+                            <a th:href="@{/staff/bookings/{id}(id=${b.id})}" class="stretched-link-off">
+                                <strong th:text="'#' + ${b.id}">#1</strong> <span th:text="${b.customer.fullName}">Khách</span></a>
+                            <div class="small" th:text="${@fmt.date(b.checkInDate)} + ' → ' + ${@fmt.date(b.checkOutDate)} + ' · ' + ${b.status.label}">01/01 → 02/01</div>
+                        </div>
+                        <div class="room-booking text-muted small" th:if="${b == null}">Trống</div>
+                        <div class="room-actions" th:if="${isToday}">
+                            <form th:if="${room.status.name() == 'CLEANING' or room.status.name() == 'MAINTENANCE'}"
+                                  th:action="@{/staff/rooms/{id}/ready(id=${room.id})}" method="post">
+                                <button type="submit" class="btn btn-sm btn-success">Sẵn sàng</button>
+                            </form>
+                            <form th:if="${room.status.name() == 'AVAILABLE' or room.status.name() == 'CLEANING'}"
+                                  th:action="@{/staff/rooms/{id}/maintenance(id=${room.id})}" method="post"
+                                  data-confirm="Chuyển phòng sang trạng thái bảo trì?">
+                                <button type="submit" class="btn btn-sm btn-outline-secondary">Bảo trì</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: confirmModal}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Tiện nghi')}"></head>
+<body class="staff-page">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="container-fluid">
+    <div class="row">
+        <aside th:replace="~{fragments/layout :: sidebar('amenities')}"></aside>
+        <main class="col-lg-10 col-md-9 py-4 px-lg-4">
+            <h1 class="h3 mb-3">Tiện nghi</h1>
+            <div th:replace="~{fragments/layout :: flash}"></div>
+            <div class="row g-4">
+                <div class="col-lg-5">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body">
+                            <h2 class="h5">Thêm tiện nghi</h2>
+                            <form th:action="@{/admin/amenities}" method="post" class="d-flex gap-2">
+                                <input type="text" class="form-control" name="name" required maxlength="50" placeholder="vd: Máy pha cà phê">
+                                <button type="submit" class="btn btn-primary text-nowrap">Thêm</button>
+                            </form>
+                            <p class="small text-muted mt-3 mb-0">Sau khi thêm, gán tiện nghi cho từng loại phòng ở mục
+                                <a th:href="@{/admin/room-types}">Loại phòng</a>.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-7">
+                    <div class="card border-0 shadow-sm">
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item text-muted" th:if="${amenities.isEmpty()}">Chưa có tiện nghi.</li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center" th:each="a : ${amenities}">
+                                <span><svg class="ico text-success"><use th:href="@{/images/icons.svg#check}"></use></svg>
+                                    <span th:text="${a.name}">Wi-Fi</span></span>
+                                <form th:action="@{/admin/amenities/{id}/delete(id=${a.id})}" method="post"
+                                      th:data-confirm="'Xóa tiện nghi ' + ${a.name} + '? Tiện nghi sẽ được gỡ khỏi mọi loại phòng.'">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Xóa</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: confirmModal}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

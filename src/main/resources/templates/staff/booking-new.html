@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Đặt phòng tại quầy')}"></head>
+<body class="staff-page">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div class="container-fluid">
+    <div class="row">
+        <aside th:replace="~{fragments/layout :: sidebar('booking-new')}"></aside>
+        <main class="col-lg-10 col-md-9 py-4 px-lg-4">
+            <h1 class="h3 mb-1">Đặt phòng tại quầy</h1>
+            <p class="text-muted">Dành cho khách đến trực tiếp hoặc gọi điện. Đơn do lễ tân tạo được xác nhận ngay.</p>
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <!-- Bước 1: chọn ngày để xem phòng trống -->
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-body">
+                    <form th:action="@{/staff/bookings/new}" method="get" class="row g-2 align-items-end">
+                        <div class="col-sm-4 col-lg-3">
+                            <label class="form-label" for="qCheckIn">Ngày nhận phòng</label>
+                            <input type="date" class="form-control" id="qCheckIn" name="checkInDate" th:value="${form.checkInDate}" required>
+                        </div>
+                        <div class="col-sm-4 col-lg-3">
+                            <label class="form-label" for="qCheckOut">Ngày trả phòng</label>
+                            <input type="date" class="form-control" id="qCheckOut" name="checkOutDate" th:value="${form.checkOutDate}" required>
+                        </div>
+                        <div class="col-sm-4 col-lg-2 d-grid">
+                            <button type="submit" class="btn btn-outline-primary">Xem phòng trống</button>
+                        </div>
+                        <div class="col-lg-4 small text-muted">
+                            <span th:text="${@fmt.nights(form.checkInDate, form.checkOutDate)} + ' đêm'">1 đêm</span> ·
+                            <span th:text="${rooms.size()} + ' phòng trống'">0 phòng trống</span>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            <div th:if="${searchError}" class="alert alert-warning" th:text="${searchError}">Lỗi</div>
+
+            <!-- Bước 2: thông tin khách và phòng -->
+            <form th:action="@{/staff/bookings}" method="post" th:unless="${searchError}">
+                <input type="hidden" name="checkInDate" th:value="${form.checkInDate}">
+                <input type="hidden" name="checkOutDate" th:value="${form.checkOutDate}">
+                <div class="row g-4">
+                    <div class="col-xl-5">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body">
+                                <h2 class="h5">Khách hàng</h2>
+                                <div class="btn-group w-100 mb-3" role="group">
+                                    <input type="radio" class="btn-check" name="customerMode" id="modeExisting" value="existing" checked>
+                                    <label class="btn btn-outline-primary" for="modeExisting">Khách đã có hồ sơ</label>
+                                    <input type="radio" class="btn-check" name="customerMode" id="modeNew" value="new">
+                                    <label class="btn btn-outline-primary" for="modeNew">Khách mới</label>
+                                </div>
+                                <div id="existingCustomer">
+                                    <label class="form-label" for="customerId">Chọn khách hàng</label>
+                                    <select class="form-select" id="customerId" name="customerId">
+                                        <option th:each="c : ${customers}" th:value="${c.id}"
+                                                th:selected="${c.id == form.customerId}"
+                                                th:text="${c.fullName + ' · ' + c.phone + (c.idCardNo != null ? ' · CCCD ' + c.idCardNo : '')}">Khách</option>
+                                    </select>
+                                    <div class="form-text">Tìm nhanh: gõ chữ cái đầu của tên khi danh sách đang mở.</div>
+                                </div>
+                                <div id="newCustomer" class="row g-2" hidden>
+                                    <div class="col-12">
+                                        <label class="form-label" for="newCustomerName">Họ tên *</label>
+                                        <input type="text" class="form-control" id="newCustomerName" name="newCustomerName" th:value="${form.newCustomerName}" disabled>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label" for="newCustomerPhone">Số điện thoại *</label>
+                                        <input type="tel" class="form-control" id="newCustomerPhone" name="newCustomerPhone" th:value="${form.newCustomerPhone}" disabled>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label" for="newCustomerIdCard">Số CCCD / hộ chiếu</label>
+                                        <input type="text" class="form-control" id="newCustomerIdCard" name="newCustomerIdCard" th:value="${form.newCustomerIdCard}" disabled>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label" for="newCustomerEmail">Email</label>
+                                        <input type="email" class="form-control" id="newCustomerEmail" name="newCustomerEmail" th:value="${form.newCustomerEmail}" disabled>
+                                    </div>
+                                </div>
+                                <hr>
+                                <div class="row g-2">
+                                    <div class="col-6">
+                                        <label class="form-label" for="numGuests">Số khách</label>
+                                        <input type="number" class="form-control" id="numGuests" name="numGuests" min="1" max="20" th:value="${form.numGuests}">
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label" for="promotionCode">Mã khuyến mãi</label>
+                                        <input type="text" class="form-control text-uppercase" id="promotionCode" name="promotionCode" th:value="${form.promotionCode}" placeholder="Không bắt buộc">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-7">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body">
+                                <h2 class="h5">Chọn phòng
+                                    <small class="text-muted fw-normal" th:text="'(' + ${@fmt.date(form.checkInDate)} + ' → ' + ${@fmt.date(form.checkOutDate)} + ')'"></small></h2>
+                                <div th:if="${rooms.isEmpty()}" class="text-muted">Không còn phòng trống trong khoảng ngày này.</div>
+                                <div class="row row-cols-2 row-cols-md-3 g-2">
+                                    <div class="col" th:each="room : ${rooms}">
+                                        <input type="checkbox" class="btn-check" name="roomIds" th:id="'room' + ${room.id}" th:value="${room.id}"
+                                               th:checked="${form.roomIds != null and form.roomIds.contains(room.id)}">
+                                        <label class="btn btn-outline-secondary w-100 text-start room-pick" th:for="'room' + ${room.id}">
+                                            <span class="fw-semibold" th:text="${room.roomNumber}">101</span>
+                                            <span class="badge" th:classappend="'text-bg-' + ${room.status.badge}" th:text="${room.status.label}">Sẵn sàng</span>
+                                            <span class="d-block small" th:text="${room.roomType.name} + ' · ' + ${room.roomType.capacity} + ' khách'">Standard</span>
+                                            <span class="d-block small fw-semibold" th:text="${@fmt.money(room.roomType.basePrice)} + '/đêm'">800.000 đ</span>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="text-end mt-4">
+                                    <button type="submit" class="btn btn-primary btn-lg px-4" th:disabled="${rooms.isEmpty()}">Tạo đơn (xác nhận ngay)</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </main>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
