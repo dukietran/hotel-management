@@ -57,15 +57,25 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Transactional
 class HotelFlowIntegrationTest {
 
+    /** Gửi yêu cầu HTTP giả lập tới ứng dụng (kèm mã CSRF khi cần) mà không cần chạy máy chủ thật. */
     @Autowired private MockMvc mvc;
+    /** Đọc đơn đặt phòng để lấy dữ liệu đầu vào và kiểm tra trạng thái đơn sau mỗi bước. */
     @Autowired private BookingRepository bookingRepository;
+    /** Tìm phòng theo số phòng và kiểm tra phòng mới do quản lý thêm. */
     @Autowired private RoomRepository roomRepository;
+    /** Lấy loại phòng (giá thấp trước) dùng trong các kịch bản đặt phòng và quản lý. */
     @Autowired private RoomTypeRepository roomTypeRepository;
+    /** Tìm tài khoản theo tên đăng nhập để lấy mã người dùng, kiểm tra đăng ký và khóa tài khoản. */
     @Autowired private UserRepository userRepository;
+    /** Lấy một khách hàng có sẵn để mở trang hồ sơ khách của lễ tân. */
     @Autowired private CustomerRepository customerRepository;
+    /** Lấy dịch vụ để ghi nhận khi khách đang ở và để kiểm tra trang quản lý dịch vụ. */
     @Autowired private ExtraServiceRepository serviceRepository;
+    /** Đọc hóa đơn sau khi trả phòng để kiểm tra số tiền và trạng thái thanh toán. */
     @Autowired private InvoiceRepository invoiceRepository;
+    /** Lấy mã khuyến mãi để mở trang sửa và kiểm tra mã mới do quản lý tạo. */
     @Autowired private PromotionRepository promotionRepository;
+    /** Lấy một đánh giá đang hiển thị và kiểm tra nó bị ẩn sau khi quản lý kiểm duyệt. */
     @Autowired private ReviewRepository reviewRepository;
 
     /** Ngày chạy kiểm thử; dữ liệu mẫu được nạp theo ngày này. */

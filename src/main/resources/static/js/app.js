@@ -21,6 +21,7 @@
     function addDays(isoDate, days) {
         const d = new Date(isoDate + 'T00:00:00');
         d.setDate(d.getDate() + days);
+        /** Thêm số 0 phía trước cho đủ 2 chữ số, ví dụ 7 → "07". */
         const pad = (n) => String(n).padStart(2, '0');
         return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
     }
